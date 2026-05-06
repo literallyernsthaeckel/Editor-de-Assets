@@ -1,0 +1,2588 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#223a34">
+      <title>Laboratório de Assets Geométricos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2ed;
+      --surface: #fbfcf8;
+      --surface-2: #f4f7f1;
+      --ink: #17211d;
+      --muted: #5f6d67;
+      --line: #cbd4cb;
+      --line-strong: #9daaa1;
+      --teal: #187c78;
+      --green: #4f8a55;
+      --gold: #d39b2c;
+      --clay: #bf6545;
+      --berry: #9d3e63;
+      --dark: #223a34;
+      --focus: rgba(24, 124, 120, 0.24);
+      --shadow: 0 16px 42px rgba(31, 41, 35, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      overflow-x: auto;
+      overflow-y: auto;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    svg {
+      display: block;
+    }
+
+    .app {
+      min-height: 100dvh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 12px 18px;
+      color: #f8fbf5;
+      background: var(--dark);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: #cbded5;
+      font-size: 0.84rem;
+      max-width: 76ch;
+      line-height: 1.35;
+    }
+
+    .topActions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .layout {
+      width: min(100%, 1680px);
+      min-height: calc(100dvh - 64px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 280px minmax(560px, 1fr) 382px;
+      align-items: start;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .panel,
+    .stagePanel {
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(31, 41, 35, 0.1);
+    }
+
+    .panel {
+      overflow: visible;
+      display: block;
+    }
+
+    .panelHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    .panelHeader h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      letter-spacing: 0;
+    }
+
+    .panelBody {
+      min-height: 0;
+      overflow: visible;
+      padding: 12px;
+    }
+
+    .stagePanel {
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto minmax(500px, calc(100dvh - 230px)) auto;
+      position: sticky;
+      top: 78px;
+    }
+
+    .stageToolbar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #f9faf5;
+    }
+
+    .toolGroup,
+    .segmented {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .statusText {
+      color: var(--muted);
+      font-size: 0.82rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stageArea {
+      position: relative;
+      min-height: 500px;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      background:
+        linear-gradient(90deg, rgba(23, 33, 29, 0.06) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(23, 33, 29, 0.06) 1px, transparent 1px),
+        #e6ece6;
+      background-size: 28px 28px;
+    }
+
+    .canvasFrame {
+      position: relative;
+      width: min(94%, var(--frame-width, 760px));
+      aspect-ratio: 1.3846;
+      min-width: 320px;
+      margin: 28px;
+      background: #f8fbf7;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      box-shadow: 0 18px 48px rgba(24, 36, 30, 0.18);
+    }
+
+    .canvasFrame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+    }
+
+    #assetSvg {
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    .stageFooter {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      border-top: 1px solid var(--line);
+      background: var(--line);
+    }
+
+    .metric {
+      min-width: 0;
+      padding: 9px 11px;
+      background: #f9faf5;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .metric b {
+      display: block;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .section {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .foldSection {
+      margin-bottom: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .foldSection summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+      min-height: 42px;
+      padding: 10px 11px;
+      color: var(--ink);
+      list-style: none;
+      cursor: pointer;
+      background: #f7faf5;
+      border-bottom: 1px solid transparent;
+      font-size: 0.8rem;
+      font-weight: 850;
+    }
+
+    .foldSection summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .foldSection summary::after {
+      content: "+";
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--muted);
+      background: #ffffff;
+      font-weight: 900;
+    }
+
+    .foldSection[open] summary {
+      border-bottom-color: var(--line);
+    }
+
+    .foldSection[open] summary::after {
+      content: "−";
+    }
+
+    .foldMeta {
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 760;
+    }
+
+    .foldContent {
+      display: grid;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .sectionTitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .shapeGrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .anatomyTabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #eef3ef;
+    }
+
+    .partTab {
+      min-height: 30px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .partTab.isActive {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .anatomyGrid {
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .anatomyGrid.isActive {
+      display: grid;
+    }
+
+    .anatomyBtn {
+      min-height: 48px;
+      padding: 8px 7px;
+      text-align: left;
+      align-items: center;
+      justify-items: start;
+      font-size: 0.72rem;
+    }
+
+    .anatomyBtn span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .presetRow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .btn,
+    .iconBtn,
+    .shapeBtn,
+    .layerBtn,
+    .copyBtn {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+    }
+
+    .btn,
+    .copyBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+      font-weight: 750;
+    }
+
+    .btn.primary {
+      border-color: rgba(24, 124, 120, 0.54);
+      background: var(--teal);
+      color: #f7fffb;
+    }
+
+    .btn.warning {
+      border-color: rgba(191, 101, 69, 0.35);
+      background: #fff6f1;
+      color: #8c3c25;
+    }
+
+    .iconBtn {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .shapeBtn {
+      display: grid;
+      gap: 6px;
+      place-items: center;
+      min-height: 68px;
+      padding: 8px 6px;
+      color: var(--ink);
+      font-size: 0.72rem;
+      font-weight: 750;
+      text-align: center;
+    }
+
+    .shapeIcon {
+      width: 34px;
+      height: 26px;
+      color: var(--teal);
+    }
+
+    .btn:hover,
+    .iconBtn:hover,
+    .shapeBtn:hover,
+    .layerBtn:hover,
+    .copyBtn:hover {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    .btn:active,
+    .iconBtn:active,
+    .shapeBtn:active,
+    .layerBtn:active,
+    .copyBtn:active {
+      transform: translateY(1px);
+    }
+
+    .quickActions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .fieldGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .field,
+    .wideField {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .wideField {
+      grid-column: 1 / -1;
+    }
+
+    label,
+    .fieldLabel {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 760;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input,
+    select {
+      height: 36px;
+      padding: 7px 9px;
+    }
+
+    input[type="color"] {
+      padding: 3px;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--teal);
+      background: transparent;
+      border: 0;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    .layerList {
+      display: grid;
+      gap: 7px;
+    }
+
+    .layerBtn {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      min-height: 40px;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .layerBtn.isActive {
+      border-color: var(--teal);
+      background: #e8f4f1;
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      border-radius: 6px;
+    }
+
+    .layerName {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.82rem;
+      font-weight: 740;
+    }
+
+    .layerType {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .emptyState {
+      padding: 18px 12px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      background: #ffffff;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #eef3ef;
+    }
+
+    .tab {
+      min-height: 32px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 780;
+    }
+
+    .tab.isActive {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .exportBlock {
+      display: none;
+      gap: 9px;
+    }
+
+    .exportBlock.isActive {
+      display: grid;
+    }
+
+    textarea {
+      min-height: 236px;
+      resize: vertical;
+      padding: 10px;
+      color: #1c2823;
+      font-family: "Cascadia Mono", Consolas, Monaco, monospace;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+
+    .jsonBox {
+      min-height: 102px;
+    }
+
+    .selectionBox {
+      fill: none;
+      stroke: var(--berry);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 4;
+      pointer-events: none;
+    }
+
+    .resizeHandle,
+    .rotateHandle {
+      fill: #ffffff;
+      stroke: var(--berry);
+      stroke-width: 1.8;
+      cursor: nwse-resize;
+    }
+
+    .rotateHandle {
+      fill: var(--gold);
+      cursor: grab;
+    }
+
+    .shapeNode {
+      cursor: grab;
+    }
+
+    .shapeNode:active {
+      cursor: grabbing;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        min-height: 100vh;
+      }
+
+      .layout {
+        grid-template-columns: 260px minmax(420px, 1fr);
+        grid-template-rows: auto auto;
+      }
+
+      .stagePanel {
+        position: static;
+        grid-template-rows: auto minmax(500px, 64vh) auto;
+      }
+
+      .rightPanel {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .topActions {
+        justify-content: start;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+      }
+
+      .canvasFrame {
+        width: min(92vw, var(--frame-width, 700px));
+        min-width: 560px;
+      }
+
+      .stageToolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .stageFooter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Laboratório de Assets Geométricos</h1>
+        <span>Construa sprites vetoriais com formas simples e exporte código pronto para jogos em HTML.</span>
+      </div>
+      <div class="topActions">
+        <button class="btn primary" id="copyCurrentBtn" type="button" title="Copiar o codigo da aba de exportacao atual">Copiar codigo</button>
+        <button class="btn" id="saveBtn" type="button" title="Salvar este projeto no navegador">Salvar</button>
+        <button class="btn" id="loadSavedBtn" type="button" title="Carregar o ultimo projeto salvo neste navegador">Carregar salvo</button>
+        <button class="btn warning" id="resetBtn" type="button" title="Comecar um asset vazio">Novo vazio</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel">
+        <div class="panelHeader">
+          <h2>Construtor</h2>
+          <span class="pill" id="partCount">0 partes</span>
+        </div>
+        <div class="panelBody">
+          <details class="foldSection" open>
+            <summary><span>Formas geométricas</span><span class="foldMeta">14 formas</span></summary>
+            <div class="foldContent">
+              <div class="shapeGrid">
+                <button class="shapeBtn" type="button" data-add="ellipse">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><ellipse cx="24" cy="17" rx="18" ry="10" fill="currentColor"></ellipse></svg>
+                  Elipse
+                </button>
+                <button class="shapeBtn" type="button" data-add="capsule">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><rect x="8" y="10" width="32" height="14" rx="7" fill="currentColor"></rect></svg>
+                  Cápsula
+                </button>
+                <button class="shapeBtn" type="button" data-add="rect">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><rect x="11" y="8" width="26" height="18" rx="3" fill="currentColor"></rect></svg>
+                  Retângulo
+                </button>
+                <button class="shapeBtn" type="button" data-add="triangle">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M24 6 42 28H6Z" fill="currentColor"></path></svg>
+                  Triângulo
+                </button>
+                <button class="shapeBtn" type="button" data-add="polygon">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M15 7h18l9 10-9 10H15L6 17Z" fill="currentColor"></path></svg>
+                  Polígono
+                </button>
+                <button class="shapeBtn" type="button" data-add="diamond">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M24 4 42 17 24 30 6 17Z" fill="currentColor"></path></svg>
+                  Losango
+                </button>
+                <button class="shapeBtn" type="button" data-add="line">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M8 17h32" stroke="currentColor" stroke-width="6" stroke-linecap="round"></path></svg>
+                  Linha
+                </button>
+                <button class="shapeBtn" type="button" data-add="drop">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M24 4C35 13 38 20 34 27 30 34 18 34 14 27 10 20 13 13 24 4Z" fill="currentColor"></path></svg>
+                  Gota
+                </button>
+                <button class="shapeBtn" type="button" data-add="egg">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M24 4C34 4 39 12 38 21 37 30 31 32 24 32S11 30 10 21C9 12 14 4 24 4Z" fill="currentColor"></path></svg>
+                  Ovo
+                </button>
+                <button class="shapeBtn" type="button" data-add="star">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M24 3 29 13 41 14 32 22 35 32 24 26 13 32 16 22 7 14 19 13Z" fill="currentColor"></path></svg>
+                  Estrela
+                </button>
+                <button class="shapeBtn" type="button" data-add="crescent">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M34 5C24 7 17 15 17 24c0 4 2 7 5 9C12 31 7 25 7 17 7 8 15 2 25 2c4 0 7 1 9 3Z" fill="currentColor"></path></svg>
+                  Crescente
+                </button>
+                <button class="shapeBtn" type="button" data-add="wing">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M8 19C18 3 38 5 42 16 32 27 17 27 8 19Z" fill="currentColor"></path></svg>
+                  Asa
+                </button>
+                <button class="shapeBtn" type="button" data-add="leaf">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><path d="M8 24C16 5 34 4 42 11 36 27 19 31 8 24Z" fill="currentColor"></path></svg>
+                  Folha
+                </button>
+                <button class="shapeBtn" type="button" data-add="eye">
+                  <svg class="shapeIcon" viewBox="0 0 48 34" aria-hidden="true"><circle cx="24" cy="17" r="11" fill="currentColor"></circle><circle cx="28" cy="15" r="4" fill="#17211d"></circle></svg>
+                  Olho
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <details class="foldSection" open>
+            <summary><span>Peças anatômicas</span><span class="foldMeta">por grupo</span></summary>
+            <div class="foldContent">
+              <div class="anatomyTabs" role="tablist" aria-label="Grupos anatômicos">
+                <button class="partTab isActive" type="button" data-anatomy-tab="rotifera">Rotifera</button>
+                <button class="partTab" type="button" data-anatomy-tab="cladocera">Cladocera</button>
+                <button class="partTab" type="button" data-anatomy-tab="copepoda">Copepoda</button>
+                <button class="partTab" type="button" data-anatomy-tab="anostraca">Anostraca</button>
+              </div>
+              <div class="anatomyGrid isActive" data-anatomy-panel="rotifera">
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="rotifera-corona">Corona<span>coroa ciliar</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="rotifera-lorica">Lórica<span>cápsula rígida</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="rotifera-mastax">Mastax<span>faringe interna</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="rotifera-foot-toes">Pé + dedos<span>apêndice posterior</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="rotifera-polyarthra-blades">Lâminas Polyarthra<span>grupo de 3</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="rotifera-free-egg">Ovo livre<span>Polyarthra/Trichocerca</span></button>
+              </div>
+              <div class="anatomyGrid" data-anatomy-panel="cladocera">
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="cladocera-carapace">Carapaça<span>bivalve lateral</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="cladocera-head-eye">Cabeça + olho<span>olho composto</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="cladocera-antenna-ii">Antena II<span>birramosa</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="cladocera-brood-eggs">Ovos dorsais<span>câmara incubadora</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="cladocera-postabdomen">Pós-abdome<span>garras terminais</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="cladocera-ephippium">Efípio<span>ovo de resistência</span></button>
+              </div>
+              <div class="anatomyGrid" data-anatomy-panel="copepoda">
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="copepoda-prosome">Prossoma<span>região anterior</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="copepoda-urosome">Urossoma<span>segmentos caudais</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="copepoda-antennules">Antênulas<span>pares longos</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="copepoda-egg-sacs">Sacos ovígeros<span>Cyclopoida</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="copepoda-caudal-rami">Ramos caudais<span>furca</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="copepoda-naupliar-eye">Olho naupliar<span>ponto vermelho</span></button>
+              </div>
+              <div class="anatomyGrid" data-anatomy-panel="anostraca">
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="anostraca-trunk">Tronco segmentado<span>corpo longo</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="anostraca-stalked-eyes">Olhos pedunculados<span>pares laterais</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="anostraca-phyllopods">Filópodes<span>apêndices foliáceos</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="anostraca-ovisac">Ovissaco<span>fêmea</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="anostraca-frontal-appendage">Apêndice frontal<span>macho</span></button>
+                <button class="shapeBtn anatomyBtn" type="button" data-anatomy="anostraca-furca">Furca caudal<span>ramo final</span></button>
+              </div>
+            </div>
+          </details>
+
+          <details class="foldSection">
+            <summary><span>Modelos completos</span><span class="foldMeta">sprites prontos</span></summary>
+            <div class="foldContent">
+              <div class="presetRow">
+                <div class="field">
+                  <label for="templateSelect">Zooplâncton</label>
+                  <select id="templateSelect"></select>
+                </div>
+                <button class="btn primary" id="loadTemplateBtn" type="button">Inserir</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="foldSection" open>
+            <summary><span>Camadas</span><span class="foldMeta">ordem visual</span></summary>
+            <div class="foldContent">
+              <div class="toolGroup">
+                <button class="iconBtn" id="moveUpBtn" type="button" title="Subir camada">↑</button>
+                <button class="iconBtn" id="moveDownBtn" type="button" title="Descer camada">↓</button>
+                <button class="iconBtn" id="duplicateBtn" type="button" title="Duplicar parte">⧉</button>
+                <button class="iconBtn" id="deleteBtn" type="button" title="Apagar parte">⌫</button>
+              </div>
+              <div class="layerList" id="layerList"></div>
+            </div>
+          </details>
+        </div>
+      </aside>
+
+      <section class="stagePanel">
+        <div class="stageToolbar">
+          <div class="toolGroup">
+            <button class="iconBtn" id="zoomOutBtn" type="button" title="Diminuir visualizacao">−</button>
+            <button class="iconBtn" id="zoomInBtn" type="button" title="Aumentar visualizacao">+</button>
+            <button class="iconBtn" id="centerBtn" type="button" title="Centralizar no quadro">⌖</button>
+          </div>
+          <div class="statusText" id="statusText">Novo asset em branco.</div>
+          <div class="segmented">
+            <span class="pill">SVG editavel</span>
+            <span class="pill" id="assetSizeLabel">360 x 260</span>
+          </div>
+        </div>
+        <div class="stageArea" id="stageArea">
+          <div class="canvasFrame" id="canvasFrame">
+            <svg id="assetSvg" viewBox="0 0 360 260" role="img" aria-label="Editor de asset geometrico">
+              <defs>
+                <pattern id="checker" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="16" fill="#f8fbf7"></rect>
+                  <rect width="8" height="8" fill="#eef3ef"></rect>
+                  <rect x="8" y="8" width="8" height="8" fill="#eef3ef"></rect>
+                </pattern>
+              </defs>
+              <rect id="bgRect" width="360" height="260" fill="url(#checker)"></rect>
+              <g id="shapeLayer"></g>
+              <g id="selectionLayer"></g>
+            </svg>
+          </div>
+        </div>
+        <div class="stageFooter">
+          <div class="metric"><b id="selectedMetric">Nada selecionado</b><span>Selecao</span></div>
+          <div class="metric"><b id="boundsMetric">0 x 0</b><span>Tamanho da parte</span></div>
+          <div class="metric"><b id="codeMetric">0 linhas</b><span>Exportacao atual</span></div>
+          <div class="metric"><b id="savedMetric">Nao salvo</b><span>Estado</span></div>
+        </div>
+      </section>
+
+      <aside class="panel rightPanel">
+        <div class="panelHeader">
+          <h2>Propriedades e codigo</h2>
+          <span class="pill" id="exportModeLabel">SVG</span>
+        </div>
+        <div class="panelBody">
+          <section class="section">
+            <h3 class="sectionTitle">Asset</h3>
+            <div class="fieldGrid">
+              <div class="field">
+                <label for="assetNameInput">Nome</label>
+                <input id="assetNameInput" type="text" value="novo-asset">
+              </div>
+              <div class="field">
+                <label for="viewWInput">Largura</label>
+                <input id="viewWInput" type="number" min="64" max="1200" value="360">
+              </div>
+              <div class="field">
+                <label for="viewHInput">Altura</label>
+                <input id="viewHInput" type="number" min="64" max="1200" value="260">
+              </div>
+              <div class="field">
+                <label for="bgSelect">Fundo</label>
+                <select id="bgSelect">
+                  <option value="transparent">Transparente</option>
+                  <option value="checker" selected>Quadriculado</option>
+                  <option value="#e6ece6">Verde claro</option>
+                  <option value="#143642">Agua escura</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="inspectorSection">
+            <h3 class="sectionTitle">Parte selecionada</h3>
+            <div class="emptyState" id="emptyInspector">Selecione uma forma no quadro ou em Camadas.</div>
+            <div class="fieldGrid hidden" id="inspectorFields">
+              <div class="wideField">
+                <label for="partNameInput">Nome da parte</label>
+                <input id="partNameInput" type="text">
+              </div>
+              <div class="field">
+                <label for="xInput">X</label>
+                <input id="xInput" type="number">
+              </div>
+              <div class="field">
+                <label for="yInput">Y</label>
+                <input id="yInput" type="number">
+              </div>
+              <div class="field">
+                <label for="wInput">Largura</label>
+                <input id="wInput" type="number" min="1">
+              </div>
+              <div class="field">
+                <label for="hInput">Altura</label>
+                <input id="hInput" type="number" min="1">
+              </div>
+              <div class="wideField">
+                <label for="rotInput">Rotacao</label>
+                <input id="rotInput" type="range" min="-180" max="180" value="0">
+              </div>
+              <div class="field">
+                <label for="rotNumberInput">Graus</label>
+                <input id="rotNumberInput" type="number" min="-360" max="360">
+              </div>
+              <div class="field">
+                <label for="opacityInput">Opacidade</label>
+                <input id="opacityInput" type="number" min="0" max="1" step="0.05">
+              </div>
+              <div class="field">
+                <label for="fillInput">Preenchimento</label>
+                <input id="fillInput" type="color">
+              </div>
+              <div class="field">
+                <label for="strokeInput">Contorno</label>
+                <input id="strokeInput" type="color">
+              </div>
+              <div class="field">
+                <label for="strokeWidthInput">Espessura</label>
+                <input id="strokeWidthInput" type="number" min="0" max="32" step="0.5">
+              </div>
+              <div class="field">
+                <label for="cornerInput">Cantos</label>
+                <input id="cornerInput" type="number" min="0" max="100">
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h3 class="sectionTitle">Edição rápida</h3>
+            <div class="quickActions">
+              <button class="btn" id="alignHBtn" type="button">Centralizar H</button>
+              <button class="btn" id="alignVBtn" type="button">Centralizar V</button>
+              <button class="btn" id="rotateLeftBtn" type="button">Girar -15°</button>
+              <button class="btn" id="rotateRightBtn" type="button">Girar +15°</button>
+              <button class="btn" id="snapBtn" type="button">Ajustar à grade</button>
+              <button class="btn" id="fitViewBtn" type="button">Aparar quadro</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <h3 class="sectionTitle">Exportar</h3>
+            <div class="tabs" role="tablist" aria-label="Formatos de exportacao">
+              <button class="tab isActive" type="button" data-export="svg">HTML/SVG</button>
+              <button class="tab" type="button" data-export="dom">HTML/CSS</button>
+              <button class="tab" type="button" data-export="canvas">Canvas JS</button>
+            </div>
+            <div class="exportBlock isActive" id="exportSvgBlock">
+              <button class="copyBtn" type="button" data-copy="svg">Copiar HTML/SVG</button>
+              <textarea id="svgCode" spellcheck="false"></textarea>
+            </div>
+            <div class="exportBlock" id="exportDomBlock">
+              <button class="copyBtn" type="button" data-copy="dom">Copiar HTML/CSS</button>
+              <textarea id="domCode" spellcheck="false"></textarea>
+            </div>
+            <div class="exportBlock" id="exportCanvasBlock">
+              <button class="copyBtn" type="button" data-copy="canvas">Copiar Canvas JS</button>
+              <textarea id="canvasCode" spellcheck="false"></textarea>
+            </div>
+          </section>
+
+          <section class="section">
+            <h3 class="sectionTitle">Projeto</h3>
+            <div class="toolGroup">
+              <button class="btn" id="exportJsonBtn" type="button">Gerar JSON</button>
+              <button class="btn" id="importJsonBtn" type="button">Importar JSON</button>
+            </div>
+            <textarea class="jsonBox" id="jsonCode" spellcheck="false" placeholder="O JSON do projeto aparece aqui."></textarea>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const svg = document.getElementById("assetSvg");
+      const bgRect = document.getElementById("bgRect");
+      const shapeLayer = document.getElementById("shapeLayer");
+      const selectionLayer = document.getElementById("selectionLayer");
+      const stageArea = document.getElementById("stageArea");
+      const canvasFrame = document.getElementById("canvasFrame");
+
+      const ui = {
+        partCount: document.getElementById("partCount"),
+        layerList: document.getElementById("layerList"),
+        statusText: document.getElementById("statusText"),
+        assetSizeLabel: document.getElementById("assetSizeLabel"),
+        selectedMetric: document.getElementById("selectedMetric"),
+        boundsMetric: document.getElementById("boundsMetric"),
+        codeMetric: document.getElementById("codeMetric"),
+        savedMetric: document.getElementById("savedMetric"),
+        exportModeLabel: document.getElementById("exportModeLabel"),
+        assetNameInput: document.getElementById("assetNameInput"),
+        viewWInput: document.getElementById("viewWInput"),
+        viewHInput: document.getElementById("viewHInput"),
+        bgSelect: document.getElementById("bgSelect"),
+        templateSelect: document.getElementById("templateSelect"),
+        emptyInspector: document.getElementById("emptyInspector"),
+        inspectorFields: document.getElementById("inspectorFields"),
+        partNameInput: document.getElementById("partNameInput"),
+        xInput: document.getElementById("xInput"),
+        yInput: document.getElementById("yInput"),
+        wInput: document.getElementById("wInput"),
+        hInput: document.getElementById("hInput"),
+        rotInput: document.getElementById("rotInput"),
+        rotNumberInput: document.getElementById("rotNumberInput"),
+        opacityInput: document.getElementById("opacityInput"),
+        fillInput: document.getElementById("fillInput"),
+        strokeInput: document.getElementById("strokeInput"),
+        strokeWidthInput: document.getElementById("strokeWidthInput"),
+        cornerInput: document.getElementById("cornerInput"),
+        svgCode: document.getElementById("svgCode"),
+        domCode: document.getElementById("domCode"),
+        canvasCode: document.getElementById("canvasCode"),
+        jsonCode: document.getElementById("jsonCode")
+      };
+
+      const state = {
+        name: "novo-asset",
+        viewW: 360,
+        viewH: 260,
+        bg: "checker",
+        parts: [],
+        selectedId: null,
+        exportMode: "svg",
+        dirty: false,
+        zoom: 1
+      };
+
+      const typeLabels = {
+        ellipse: "Elipse",
+        capsule: "Capsula",
+        rect: "Retangulo",
+        triangle: "Triangulo",
+        polygon: "Poligono",
+        diamond: "Losango",
+        line: "Linha",
+        drop: "Gota",
+        egg: "Ovo",
+        star: "Estrela",
+        crescent: "Crescente",
+        wing: "Asa",
+        leaf: "Folha",
+        eye: "Olho"
+      };
+
+      const defaultPalette = ["#5f9f6e", "#f0c967", "#70c7ba", "#bf6545", "#9d3e63", "#263d36"];
+      let idSeed = 0;
+      let pointerMode = null;
+      let pointerStart = null;
+
+      function uid() {
+        idSeed += 1;
+        return "part-" + idSeed.toString(36);
+      }
+
+      function sanitizeName(value) {
+        const clean = String(value || "asset")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .toLowerCase();
+        return clean || "asset";
+      }
+
+      function functionName(value) {
+        return sanitizeName(value)
+          .split("-")
+          .filter(Boolean)
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+          .join("") || "Asset";
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function round(value, digits = 1) {
+        const factor = 10 ** digits;
+        return Math.round(Number(value) * factor) / factor;
+      }
+
+      function number(value, fallback = 0) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : fallback;
+      }
+
+      function selectedPart() {
+        return state.parts.find(part => part.id === state.selectedId) || null;
+      }
+
+      function partCenter(part) {
+        return {
+          cx: part.x + part.w / 2,
+          cy: part.y + part.h / 2
+        };
+      }
+
+      function transform(part) {
+        const { cx, cy } = partCenter(part);
+        return `rotate(${round(part.rotation, 2)} ${round(cx, 2)} ${round(cy, 2)})`;
+      }
+
+      function polygonPoints(part, sides = 6) {
+        const { cx, cy } = partCenter(part);
+        const rx = part.w / 2;
+        const ry = part.h / 2;
+        const start = -Math.PI / 2;
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const a = start + (i / sides) * Math.PI * 2;
+          pts.push(`${round(cx + Math.cos(a) * rx, 2)},${round(cy + Math.sin(a) * ry, 2)}`);
+        }
+        return pts.join(" ");
+      }
+
+      function trianglePoints(part) {
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        return `${round(x + w / 2, 2)},${round(y, 2)} ${round(x + w, 2)},${round(y + h, 2)} ${round(x, 2)},${round(y + h, 2)}`;
+      }
+
+      function diamondPoints(part) {
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        return `${round(x + w / 2, 2)},${round(y, 2)} ${round(x + w, 2)},${round(y + h / 2, 2)} ${round(x + w / 2, 2)},${round(y + h, 2)} ${round(x, 2)},${round(y + h / 2, 2)}`;
+      }
+
+      function starPoints(part) {
+        const { cx, cy } = partCenter(part);
+        const outer = Math.min(part.w, part.h) / 2;
+        const inner = outer * 0.46;
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outer : inner;
+          const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+          pts.push(`${round(cx + Math.cos(a) * r, 2)},${round(cy + Math.sin(a) * r, 2)}`);
+        }
+        return pts.join(" ");
+      }
+
+      function dropPath(part) {
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        return [
+          `M ${round(x + w * 0.5, 2)} ${round(y, 2)}`,
+          `C ${round(x + w * 0.84, 2)} ${round(y + h * 0.28, 2)}, ${round(x + w * 0.92, 2)} ${round(y + h * 0.58, 2)}, ${round(x + w * 0.72, 2)} ${round(y + h * 0.84, 2)}`,
+          `C ${round(x + w * 0.55, 2)} ${round(y + h * 1.06, 2)}, ${round(x + w * 0.18, 2)} ${round(y + h * 0.98, 2)}, ${round(x + w * 0.12, 2)} ${round(y + h * 0.66, 2)}`,
+          `C ${round(x + w * 0.08, 2)} ${round(y + h * 0.4, 2)}, ${round(x + w * 0.22, 2)} ${round(y + h * 0.22, 2)}, ${round(x + w * 0.5, 2)} ${round(y, 2)}`,
+          "Z"
+        ].join(" ");
+      }
+
+      function eggPath(part) {
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        return [
+          `M ${round(x + w * 0.5, 2)} ${round(y, 2)}`,
+          `C ${round(x + w * 0.82, 2)} ${round(y, 2)}, ${round(x + w * 0.98, 2)} ${round(y + h * 0.34, 2)}, ${round(x + w * 0.9, 2)} ${round(y + h * 0.66, 2)}`,
+          `C ${round(x + w * 0.8, 2)} ${round(y + h * 1.02, 2)}, ${round(x + w * 0.2, 2)} ${round(y + h * 1.02, 2)}, ${round(x + w * 0.1, 2)} ${round(y + h * 0.66, 2)}`,
+          `C ${round(x + w * 0.02, 2)} ${round(y + h * 0.34, 2)}, ${round(x + w * 0.18, 2)} ${round(y, 2)}, ${round(x + w * 0.5, 2)} ${round(y, 2)}`,
+          "Z"
+        ].join(" ");
+      }
+
+      function crescentPath(part) {
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        return [
+          `M ${round(x + w * 0.78, 2)} ${round(y + h * 0.06, 2)}`,
+          `C ${round(x + w * 0.35, 2)} ${round(y + h * 0.12, 2)}, ${round(x + w * 0.12, 2)} ${round(y + h * 0.42, 2)}, ${round(x + w * 0.18, 2)} ${round(y + h * 0.72, 2)}`,
+          `C ${round(x + w * 0.25, 2)} ${round(y + h * 1.02, 2)}, ${round(x + w * 0.6, 2)} ${round(y + h * 1.04, 2)}, ${round(x + w * 0.84, 2)} ${round(y + h * 0.78, 2)}`,
+          `C ${round(x + w * 0.55, 2)} ${round(y + h * 0.84, 2)}, ${round(x + w * 0.38, 2)} ${round(y + h * 0.62, 2)}, ${round(x + w * 0.42, 2)} ${round(y + h * 0.38, 2)}`,
+          `C ${round(x + w * 0.45, 2)} ${round(y + h * 0.18, 2)}, ${round(x + w * 0.58, 2)} ${round(y + h * 0.08, 2)}, ${round(x + w * 0.78, 2)} ${round(y + h * 0.06, 2)}`,
+          "Z"
+        ].join(" ");
+      }
+
+      function wingPath(part) {
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        return [
+          `M ${round(x + w * 0.06, 2)} ${round(y + h * 0.56, 2)}`,
+          `C ${round(x + w * 0.24, 2)} ${round(y + h * 0.08, 2)}, ${round(x + w * 0.76, 2)} ${round(y - h * 0.06, 2)}, ${round(x + w * 0.95, 2)} ${round(y + h * 0.38, 2)}`,
+          `C ${round(x + w * 0.7, 2)} ${round(y + h * 0.98, 2)}, ${round(x + w * 0.28, 2)} ${round(y + h * 0.92, 2)}, ${round(x + w * 0.06, 2)} ${round(y + h * 0.56, 2)}`,
+          "Z"
+        ].join(" ");
+      }
+
+      function leafPath(part) {
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        return [
+          `M ${round(x + w * 0.04, 2)} ${round(y + h * 0.68, 2)}`,
+          `C ${round(x + w * 0.2, 2)} ${round(y + h * 0.1, 2)}, ${round(x + w * 0.74, 2)} ${round(y - h * 0.04, 2)}, ${round(x + w * 0.96, 2)} ${round(y + h * 0.22, 2)}`,
+          `C ${round(x + w * 0.82, 2)} ${round(y + h * 0.84, 2)}, ${round(x + w * 0.24, 2)} ${round(y + h * 0.98, 2)}, ${round(x + w * 0.04, 2)} ${round(y + h * 0.68, 2)}`,
+          "Z"
+        ].join(" ");
+      }
+
+      function makePart(type, overrides = {}) {
+        const base = {
+          id: uid(),
+          type,
+          name: typeLabels[type] || "Parte",
+          x: state.viewW / 2 - 40,
+          y: state.viewH / 2 - 24,
+          w: type === "line" ? 92 : 80,
+          h: type === "line" ? 12 : 48,
+          rotation: 0,
+          fill: defaultPalette[state.parts.length % defaultPalette.length],
+          stroke: "#17211d",
+          strokeWidth: type === "line" ? 5 : 1.5,
+          opacity: type === "wing" ? 0.68 : 1,
+          corner: type === "rect" ? 8 : 20,
+          sides: 6
+        };
+        if (type === "eye") {
+          base.w = 18;
+          base.h = 18;
+          base.fill = "#ffffff";
+          base.stroke = "#17211d";
+          base.strokeWidth = 1.5;
+        }
+        if (type === "leaf") {
+          base.fill = "#4f8a55";
+          base.stroke = "#244235";
+        }
+        if (type === "egg") {
+          base.w = 44;
+          base.h = 58;
+          base.fill = "#fff0a8";
+          base.stroke = "#d7b24a";
+          base.opacity = 0.86;
+        }
+        if (type === "star") {
+          base.w = 56;
+          base.h = 56;
+          base.fill = "#ffd166";
+          base.stroke = "#9d6b1f";
+        }
+        if (type === "crescent") {
+          base.w = 62;
+          base.h = 58;
+          base.fill = "#d8f0e7";
+          base.stroke = "#6b9a8f";
+        }
+        if (type === "drop") {
+          base.w = 48;
+          base.h = 64;
+        }
+        return { ...base, ...overrides };
+      }
+
+      function tplPart(type, name, x, y, w, h, overrides = {}) {
+        return makePart(type, { name, x, y, w, h, ...overrides });
+      }
+
+      function anatomyPart(type, name, dx, dy, w, h, overrides = {}) {
+        return tplPart(type, name, state.viewW / 2 + dx, state.viewH / 2 + dy, w, h, overrides);
+      }
+
+      function addCilia(parts, prefix, baseX, baseY, positions, color, stroke = color) {
+        positions.forEach((item, index) => {
+          const [x, rotation, height = 18] = item;
+          parts.push(tplPart("capsule", `${prefix} ${index + 1}`, baseX + x, baseY, 2.4, height, {
+            rotation,
+            fill: color,
+            stroke,
+            strokeWidth: 0,
+            opacity: 0.72
+          }));
+        });
+      }
+
+      function buildPolyarthraPreview() {
+        const gold = "#ffd166";
+        const pale = "#ffe7a2";
+        const organ = "#98651a";
+        const parts = [
+          tplPart("capsule", "membrana lateral esquerda", 38, 49, 34, 144, { rotation: 18, fill: gold, stroke: gold, strokeWidth: 3, opacity: 0.22 }),
+          tplPart("capsule", "membrana lateral direita", 148, 49, 34, 144, { rotation: -18, fill: gold, stroke: gold, strokeWidth: 3, opacity: 0.22 }),
+          tplPart("capsule", "lâmina esquerda 1", 68, 55, 4, 124, { rotation: 8, fill: pale, stroke: gold, strokeWidth: 0, opacity: 0.78 }),
+          tplPart("capsule", "lâmina esquerda 2", 52, 64, 4, 124, { rotation: 18, fill: pale, stroke: gold, strokeWidth: 0, opacity: 0.74 }),
+          tplPart("capsule", "lâmina esquerda 3", 36, 78, 4, 124, { rotation: 28, fill: pale, stroke: gold, strokeWidth: 0, opacity: 0.7 }),
+          tplPart("capsule", "lâmina direita 1", 149, 55, 4, 124, { rotation: -8, fill: pale, stroke: gold, strokeWidth: 0, opacity: 0.78 }),
+          tplPart("capsule", "lâmina direita 2", 165, 64, 4, 124, { rotation: -18, fill: pale, stroke: gold, strokeWidth: 0, opacity: 0.74 }),
+          tplPart("capsule", "lâmina direita 3", 181, 78, 4, 124, { rotation: -28, fill: pale, stroke: gold, strokeWidth: 0, opacity: 0.7 })
+        ];
+
+        for (let i = 0; i < 6; i++) {
+          parts.push(tplPart("line", `franja esquerda ${i + 1}`, 45 + i * 4, 86 + i * 12, 18, 4, { rotation: 18, fill: pale, stroke: pale, strokeWidth: 1.4, opacity: 0.58 }));
+          parts.push(tplPart("line", `franja direita ${i + 1}`, 158 - i * 4, 86 + i * 12, 18, 4, { rotation: -18, fill: pale, stroke: pale, strokeWidth: 1.4, opacity: 0.58 }));
+        }
+
+        addCilia(parts, "cílio cefálico", 84, 20, [[2, -40, 17], [10, -25, 17], [18, -10, 16], [26, 0, 16], [34, 10, 16], [42, 25, 17], [50, 40, 17]], gold);
+        parts.push(
+          tplPart("capsule", "cabeça", 78, 31, 64, 34, { fill: gold, stroke: pale, strokeWidth: 2, opacity: 0.36 }),
+          tplPart("line", "arco bucal", 92, 47, 36, 4, { fill: gold, stroke: gold, strokeWidth: 2, opacity: 0.74 }),
+          tplPart("capsule", "tronco transparente", 86, 52, 48, 104, { fill: gold, stroke: pale, strokeWidth: 2, opacity: 0.42 }),
+          tplPart("ellipse", "órgão interno 1", 100, 72, 22, 18, { fill: organ, stroke: "#ffffff", strokeWidth: 1, opacity: 0.28 }),
+          tplPart("ellipse", "órgão interno 2", 94, 98, 32, 28, { fill: organ, stroke: "#ffffff", strokeWidth: 1, opacity: 0.25 }),
+          tplPart("ellipse", "órgão interno 3", 101, 130, 18, 18, { fill: organ, stroke: "#ffffff", strokeWidth: 1, opacity: 0.25 }),
+          tplPart("capsule", "haste ventral", 108, 156, 3, 36, { fill: gold, stroke: gold, strokeWidth: 0, opacity: 0.72 })
+        );
+        return parts;
+      }
+
+      function buildBrachionus() {
+        const gold = "#ffd166";
+        const pale = "#ffe7a2";
+        const parts = [
+          tplPart("polygon", "lórica rígida", 55, 58, 110, 104, { fill: gold, stroke: pale, strokeWidth: 2, opacity: 0.62 }),
+          tplPart("line", "linha da lórica", 67, 108, 86, 4, { stroke: "#ffffff", strokeWidth: 1, opacity: 0.28 }),
+          tplPart("triangle", "espinho anterior 1", 62, 35, 14, 30, { rotation: -22, fill: pale, stroke: gold, strokeWidth: 1, opacity: 0.94 }),
+          tplPart("triangle", "espinho anterior 2", 92, 23, 14, 30, { rotation: -6, fill: pale, stroke: gold, strokeWidth: 1, opacity: 0.94 }),
+          tplPart("triangle", "espinho anterior 3", 120, 23, 14, 30, { rotation: 6, fill: pale, stroke: gold, strokeWidth: 1, opacity: 0.94 }),
+          tplPart("triangle", "espinho anterior 4", 150, 35, 14, 30, { rotation: 22, fill: pale, stroke: gold, strokeWidth: 1, opacity: 0.94 }),
+          tplPart("ellipse", "boca", 99, 65, 24, 16, { fill: "#ffffff", stroke: "#ffffff", strokeWidth: 1, opacity: 0.16 }),
+          tplPart("ellipse", "mastax", 95, 93, 30, 20, { fill: "#4e320e", stroke: "#ffffff", strokeWidth: 1, opacity: 0.42 }),
+          tplPart("ellipse", "intestino", 91, 115, 38, 30, { fill: "#98651a", stroke: "#ffffff", strokeWidth: 1, opacity: 0.28 }),
+          tplPart("capsule", "pé", 104, 155, 14, 28, { fill: gold, stroke: pale, strokeWidth: 1, opacity: 0.42 }),
+          tplPart("capsule", "dedo esquerdo", 107, 181, 3, 18, { rotation: 12, fill: gold, stroke: gold, strokeWidth: 0, opacity: 0.86 }),
+          tplPart("capsule", "dedo direito", 115, 181, 3, 18, { rotation: -12, fill: gold, stroke: gold, strokeWidth: 0, opacity: 0.86 })
+        ];
+        addCilia(parts, "cílio anterior", 61, 28, [[4, -44, 24], [12, -36, 23], [21, -28, 22], [30, -18, 21], [40, -8, 20], [49, 0, 20], [58, 8, 20], [68, 18, 21], [77, 28, 22], [86, 36, 23], [94, 44, 24]], gold);
+        return parts;
+      }
+
+      function buildLecane() {
+        const gold = "#ffd166";
+        const pale = "#ffe7a2";
+        const parts = [
+          tplPart("capsule", "lórica oval", 72, 54, 76, 110, { fill: gold, stroke: pale, strokeWidth: 2, opacity: 0.58 }),
+          tplPart("line", "linha transversal", 82, 100, 56, 4, { stroke: "#ffffff", strokeWidth: 1, opacity: 0.28 }),
+          tplPart("line", "arco cefálico", 86, 43, 48, 4, { stroke: pale, strokeWidth: 2, opacity: 0.78 }),
+          tplPart("ellipse", "mastax", 95, 88, 28, 20, { fill: "#4e320e", stroke: "#ffffff", strokeWidth: 1, opacity: 0.38 }),
+          tplPart("ellipse", "intestino", 91, 111, 36, 34, { fill: "#98651a", stroke: "#ffffff", strokeWidth: 1, opacity: 0.24 }),
+          tplPart("capsule", "pé curto", 104, 160, 12, 30, { fill: gold, stroke: pale, strokeWidth: 1, opacity: 0.38 }),
+          tplPart("capsule", "dedo esquerdo", 105, 186, 3, 18, { rotation: 10, fill: gold, stroke: gold, strokeWidth: 0, opacity: 0.84 }),
+          tplPart("capsule", "dedo direito", 113, 186, 3, 18, { rotation: -10, fill: gold, stroke: gold, strokeWidth: 0, opacity: 0.84 })
+        ];
+        addCilia(parts, "franja anterior", 81, 30, [[0, -40, 20], [7, -30, 19], [14, -20, 18], [22, -8, 17], [29, 0, 17], [36, 8, 17], [44, 20, 18], [51, 30, 19], [58, 40, 20]], gold);
+        return parts;
+      }
+
+      function buildKeratella() {
+        const gold = "#ffd166";
+        const pale = "#ffe7a2";
+        return [
+          tplPart("polygon", "lórica com placas", 58, 56, 104, 110, { fill: gold, stroke: pale, strokeWidth: 2, opacity: 0.58 }),
+          tplPart("triangle", "espinho frontal esquerdo", 54, 30, 18, 34, { rotation: -24, fill: pale, stroke: gold, strokeWidth: 1 }),
+          tplPart("triangle", "espinho frontal central", 101, 20, 18, 40, { fill: pale, stroke: gold, strokeWidth: 1 }),
+          tplPart("triangle", "espinho frontal direito", 148, 30, 18, 34, { rotation: 24, fill: pale, stroke: gold, strokeWidth: 1 }),
+          tplPart("triangle", "espinho posterior esquerdo", 72, 158, 15, 42, { rotation: 154, fill: pale, stroke: gold, strokeWidth: 1 }),
+          tplPart("triangle", "espinho posterior direito", 133, 158, 15, 42, { rotation: -154, fill: pale, stroke: gold, strokeWidth: 1 }),
+          tplPart("ellipse", "mastax", 97, 92, 28, 20, { fill: "#4e320e", stroke: "#ffffff", strokeWidth: 1, opacity: 0.36 }),
+          tplPart("ellipse", "olho", 107, 72, 8, 8, { fill: "#c53030", stroke: "#4d1111", strokeWidth: 1 }),
+          tplPart("line", "placa dorsal 1", 84, 86, 52, 4, { stroke: "#ffffff", strokeWidth: 1, opacity: 0.28 }),
+          tplPart("line", "placa dorsal 2", 86, 120, 48, 4, { stroke: "#ffffff", strokeWidth: 1, opacity: 0.22 })
+        ];
+      }
+
+      function buildTrichocerca() {
+        const gold = "#ffd166";
+        const pale = "#ffe7a2";
+        return [
+          tplPart("ellipse", "corpo fusiforme", 84, 34, 52, 138, { fill: gold, stroke: pale, strokeWidth: 2, opacity: 0.5 }),
+          tplPart("capsule", "cabeça estreita", 94, 22, 32, 32, { fill: gold, stroke: pale, strokeWidth: 1, opacity: 0.46 }),
+          tplPart("ellipse", "mastax", 98, 80, 24, 18, { fill: "#4e320e", stroke: "#ffffff", strokeWidth: 1, opacity: 0.35 }),
+          tplPart("ellipse", "intestino", 94, 106, 32, 38, { fill: "#98651a", stroke: "#ffffff", strokeWidth: 1, opacity: 0.22 }),
+          tplPart("capsule", "dedo posterior longo", 109, 160, 4, 56, { fill: gold, stroke: gold, strokeWidth: 0, opacity: 0.86 }),
+          tplPart("capsule", "cílio esquerdo", 94, 18, 2, 20, { rotation: -30, fill: gold, stroke: gold, strokeWidth: 0, opacity: 0.7 }),
+          tplPart("capsule", "cílio direito", 124, 18, 2, 20, { rotation: 30, fill: gold, stroke: gold, strokeWidth: 0, opacity: 0.7 })
+        ];
+      }
+
+      function buildCopepod(name, options = {}) {
+        const blue = options.color || "#8fddff";
+        const dark = options.dark || "#1d6b82";
+        const wide = options.wide || 0;
+        const long = options.long || 0;
+        const parts = [
+          tplPart("ellipse", "prossoma", 76 - wide, 26, 68 + wide * 2, 86 + long, { fill: blue, stroke: "#d7f6ff", strokeWidth: 2, opacity: 0.46 }),
+          tplPart("ellipse", "olho naupliar", 106, 48, 8, 8, { fill: "#c53030", stroke: "#4d1111", strokeWidth: 1 }),
+          tplPart("capsule", "urossoma 1", 101, 112 + long, 18, 36, { fill: blue, stroke: "#d7f6ff", strokeWidth: 1, opacity: 0.54 }),
+          tplPart("capsule", "urossoma 2", 103, 145 + long, 14, 34, { fill: blue, stroke: "#d7f6ff", strokeWidth: 1, opacity: 0.5 }),
+          tplPart("line", "antênula esquerda", 74, 42, 86 + long, 4, { rotation: -152, stroke: blue, strokeWidth: 3, opacity: 0.76 }),
+          tplPart("line", "antênula direita", 60, 42, 86 + long, 4, { rotation: -28, stroke: blue, strokeWidth: 3, opacity: 0.76 }),
+          tplPart("line", "ramo caudal esquerdo", 99, 177 + long, 28, 4, { rotation: 118, stroke: blue, strokeWidth: 2.4, opacity: 0.78 }),
+          tplPart("line", "ramo caudal direito", 108, 177 + long, 28, 4, { rotation: 62, stroke: blue, strokeWidth: 2.4, opacity: 0.78 })
+        ];
+        for (let i = 0; i < 4; i++) {
+          parts.push(tplPart("line", `perna esquerda ${i + 1}`, 84, 88 + i * 16, 34, 3, { rotation: 155, stroke: dark, strokeWidth: 2, opacity: 0.5 }));
+          parts.push(tplPart("line", `perna direita ${i + 1}`, 102, 88 + i * 16, 34, 3, { rotation: 25, stroke: dark, strokeWidth: 2, opacity: 0.5 }));
+        }
+        if (options.eggs) {
+          parts.push(
+            tplPart("ellipse", "saco ovígero esquerdo", 68, 146, 24, 38, { rotation: 18, fill: blue, stroke: "#d7f6ff", strokeWidth: 1, opacity: 0.38 }),
+            tplPart("ellipse", "saco ovígero direito", 128, 146, 24, 38, { rotation: -18, fill: blue, stroke: "#d7f6ff", strokeWidth: 1, opacity: 0.38 })
+          );
+        }
+        parts[0].name = name;
+        return parts;
+      }
+
+      function buildCladoceran(name, options = {}) {
+        const green = options.color || "#97e08c";
+        const parts = [
+          tplPart("ellipse", "carapaça", 52, 56, 118 + (options.wide || 0), 112 + (options.tall || 0), { rotation: options.rotation || -6, fill: green, stroke: "#d2ffd0", strokeWidth: 2, opacity: 0.46 }),
+          tplPart("ellipse", "cabeça", 135 + (options.wide || 0) * 0.42, 70, 40, 36, { fill: green, stroke: "#d2ffd0", strokeWidth: 1.5, opacity: 0.55 }),
+          tplPart("ellipse", "olho", 153 + (options.wide || 0) * 0.42, 78, 10, 10, { fill: "#0a1820", stroke: "#0a1820", strokeWidth: 1 }),
+          tplPart("line", "antena", 154 + (options.wide || 0) * 0.42, 102, 56, 4, { rotation: -30, stroke: green, strokeWidth: 3, opacity: 0.66 }),
+          tplPart("line", "espinho posterior", 46, 128, 44, 4, { rotation: 166, stroke: green, strokeWidth: 3, opacity: 0.7 })
+        ];
+        const eggs = options.eggs || 4;
+        for (let i = 0; i < eggs; i++) {
+          parts.push(tplPart("ellipse", `ovo ${i + 1}`, 86 + (i % 3) * 17, 104 + Math.floor(i / 3) * 18, 10, 10, { fill: "#fff8c8", stroke: "#e6d976", strokeWidth: 1, opacity: 0.86 }));
+        }
+        parts[0].name = name;
+        return parts;
+      }
+
+      function buildNauplio() {
+        const amber = "#ffd9a8";
+        return [
+          tplPart("ellipse", "corpo do náuplio", 76, 56, 68, 86, { fill: amber, stroke: "#fff0d2", strokeWidth: 2, opacity: 0.54 }),
+          tplPart("ellipse", "olho naupliar", 104, 80, 14, 14, { fill: "#c53030", stroke: "#4d1111", strokeWidth: 1 }),
+          tplPart("line", "apêndice esquerdo 1", 74, 104, 72, 4, { rotation: 198, stroke: "#b8804a", strokeWidth: 3 }),
+          tplPart("line", "apêndice direito 1", 74, 104, 72, 4, { rotation: -18, stroke: "#b8804a", strokeWidth: 3 }),
+          tplPart("line", "apêndice esquerdo 2", 76, 124, 58, 4, { rotation: 168, stroke: amber, strokeWidth: 2.4 }),
+          tplPart("line", "apêndice direito 2", 86, 124, 58, 4, { rotation: 12, stroke: amber, strokeWidth: 2.4 })
+        ];
+      }
+
+      function buildCladoceraNauplio() {
+        const green = "#97e08c";
+        const pale = "#d8ffd0";
+        const amber = "#fff0a8";
+        return [
+          tplPart("ellipse", "corpo larval", 82, 62, 66, 74, { fill: green, stroke: pale, strokeWidth: 2, opacity: 0.48 }),
+          tplPart("ellipse", "broto de carapaça", 72, 82, 86, 62, { rotation: -8, fill: green, stroke: pale, strokeWidth: 1.4, opacity: 0.28 }),
+          tplPart("ellipse", "olho composto inicial", 106, 78, 14, 14, { fill: "#0a1820", stroke: "#0a1820", strokeWidth: 1, opacity: 0.95 }),
+          tplPart("ellipse", "reserva vitelínica", 98, 106, 28, 22, { fill: amber, stroke: "#e6d976", strokeWidth: 1, opacity: 0.7 }),
+          tplPart("line", "antena natatória esquerda", 82, 104, 72, 4, { rotation: 206, stroke: green, strokeWidth: 3.2, opacity: 0.75 }),
+          tplPart("line", "antena natatória direita", 104, 104, 72, 4, { rotation: -26, stroke: green, strokeWidth: 3.2, opacity: 0.75 }),
+          tplPart("line", "ramo antenal esquerdo", 54, 132, 32, 3, { rotation: 154, stroke: pale, strokeWidth: 2, opacity: 0.68 }),
+          tplPart("line", "ramo antenal direito", 136, 132, 32, 3, { rotation: 26, stroke: pale, strokeWidth: 2, opacity: 0.68 }),
+          tplPart("line", "apêndice ventral esquerdo", 92, 132, 34, 3, { rotation: 118, stroke: pale, strokeWidth: 2, opacity: 0.62 }),
+          tplPart("line", "apêndice ventral direito", 120, 132, 34, 3, { rotation: 62, stroke: pale, strokeWidth: 2, opacity: 0.62 }),
+          tplPart("capsule", "espinho posterior", 112, 136, 3, 44, { rotation: -8, fill: green, stroke: green, strokeWidth: 0, opacity: 0.72 })
+        ];
+      }
+
+      function buildDendrocephalus(sex = "fêmea") {
+        const orange = "#ffb787";
+        const shell = "#ffd9b8";
+        const parts = [
+          tplPart("ellipse", "cabeça", 24, 100, 42, 36, { fill: orange, stroke: shell, strokeWidth: 2, opacity: 0.58 }),
+          tplPart("ellipse", "olho superior", 12, 60, 14, 14, { fill: "#0a1820", stroke: "#0a1820", strokeWidth: 1 }),
+          tplPart("ellipse", "olho inferior", 58, 60, 14, 14, { fill: "#0a1820", stroke: "#0a1820", strokeWidth: 1 }),
+          tplPart("line", "pedúnculo superior", 30, 88, 34, 4, { rotation: -112, stroke: shell, strokeWidth: 3 }),
+          tplPart("line", "pedúnculo inferior", 50, 88, 34, 4, { rotation: -68, stroke: shell, strokeWidth: 3 }),
+          tplPart("capsule", "tronco", 66, 102, 156, 54, { fill: orange, stroke: shell, strokeWidth: 2, opacity: 0.55 }),
+          tplPart("capsule", "abdome", 222, 130, 94, 26, { fill: orange, stroke: shell, strokeWidth: 1.4, opacity: 0.5 }),
+          tplPart("line", "furca superior", 312, 138, 36, 4, { rotation: -28, stroke: shell, strokeWidth: 2.2 }),
+          tplPart("line", "furca inferior", 312, 150, 36, 4, { rotation: 28, stroke: shell, strokeWidth: 2.2 })
+        ];
+        for (let i = 0; i < 9; i++) {
+          parts.push(tplPart("leaf", `filópode ${i + 1}`, 82 + i * 14, 142, 22, 34, { rotation: 80, fill: shell, stroke: orange, strokeWidth: 1, opacity: 0.48 }));
+        }
+        if (sex === "fêmea") {
+          parts.push(tplPart("ellipse", "ovissaco", 246, 154, 88, 36, { fill: "#dcb45a", stroke: "#8b5a2b", strokeWidth: 2, opacity: 0.5 }));
+          for (let i = 0; i < 5; i++) {
+            parts.push(tplPart("polygon", `cisto ${i + 1}`, 258 + i * 14, 164 + (i % 2) * 5, 9, 9, { fill: "#6b4423", stroke: "#6b4423", strokeWidth: 0 }));
+          }
+        } else {
+          parts.push(
+            tplPart("line", "apêndice frontal", 28, 138, 62, 4, { rotation: 118, stroke: "#8b5a2b", strokeWidth: 3 }),
+            tplPart("line", "ramo do apêndice", 20, 168, 24, 4, { rotation: -20, stroke: "#8b5a2b", strokeWidth: 2 }),
+            tplPart("line", "antena modificada", 48, 116, 30, 4, { rotation: 120, stroke: "#8b5a2b", strokeWidth: 2 })
+          );
+        }
+        return parts;
+      }
+
+      const templateCatalog = [
+        { id: "polyarthra-preview", group: "Rotifera", label: "Polyarthra vulgaris (preview)", name: "polyarthra-vulgaris", viewW: 220, viewH: 220, build: buildPolyarthraPreview },
+        { id: "brachionus-preview", group: "Rotifera", label: "Brachionus quadridentatus", name: "brachionus-quadridentatus", viewW: 220, viewH: 220, build: buildBrachionus },
+        { id: "lecane-preview", group: "Rotifera", label: "Lecane bulla", name: "lecane-bulla", viewW: 220, viewH: 220, build: buildLecane },
+        { id: "keratella-preview", group: "Rotifera", label: "Keratella tropica", name: "keratella-tropica", viewW: 220, viewH: 220, build: buildKeratella },
+        { id: "trichocerca-preview", group: "Rotifera", label: "Trichocerca pusilla", name: "trichocerca-pusilla", viewW: 220, viewH: 220, build: buildTrichocerca },
+        { id: "mesocyclops-preview", group: "Copepoda", label: "Mesocyclops longisetus", name: "mesocyclops-longisetus", viewW: 220, viewH: 220, build: () => buildCopepod("prossoma robusto", { eggs: true, wide: 8 }) },
+        { id: "tropocyclops-preview", group: "Copepoda", label: "Tropocyclops prasinus", name: "tropocyclops-prasinus", viewW: 220, viewH: 220, build: () => buildCopepod("prossoma compacto", { color: "#9ee5ff", dark: "#5598b4", wide: -4 }) },
+        { id: "thermocyclops-preview", group: "Copepoda", label: "Thermocyclops decipiens", name: "thermocyclops-decipiens", viewW: 220, viewH: 240, build: () => buildCopepod("prossoma alongado", { color: "#9ee5ff", dark: "#4d97b5", long: 18, wide: -6 }) },
+        { id: "argyrodiaptomus-preview", group: "Copepoda", label: "Argyrodiaptomus furcatus", name: "argyrodiaptomus-furcatus", viewW: 220, viewH: 240, build: () => buildCopepod("calanoide fino", { color: "#bff0ff", dark: "#5c9fb6", long: 20, wide: -10 }) },
+        { id: "notodiaptomus-preview", group: "Copepoda", label: "Notodiaptomus iheringi", name: "notodiaptomus-iheringi", viewW: 220, viewH: 240, build: () => buildCopepod("calanoide largo", { color: "#bff0ff", dark: "#4d99b6", long: 12, wide: 4 }) },
+        { id: "ceriodaphnia-preview", group: "Cladocera", label: "Ceriodaphnia cornuta", name: "ceriodaphnia-cornuta", viewW: 220, viewH: 220, build: () => buildCladoceran("carapaça de Ceriodaphnia", { eggs: 3, rotation: -8 }) },
+        { id: "chydorus-preview", group: "Cladocera", label: "Chydorus pubescens", name: "chydorus-pubescens", viewW: 220, viewH: 220, build: () => buildCladoceran("carapaça arredondada", { eggs: 2, wide: -18, tall: -18, rotation: 0 }) },
+        { id: "macrothrix-preview", group: "Cladocera", label: "Macrothrix elegans", name: "macrothrix-elegans", viewW: 220, viewH: 220, build: () => buildCladoceran("carapaça alongada", { eggs: 4, wide: 18, tall: -4, rotation: -10 }) },
+        { id: "moina-preview", group: "Cladocera", label: "Moina minuta", name: "moina-minuta", viewW: 220, viewH: 220, build: () => buildCladoceran("corpo compacto", { eggs: 3, wide: -8, tall: -10, rotation: -2 }) },
+        { id: "simocephalus-preview", group: "Cladocera", label: "Simocephalus serrulatus", name: "simocephalus-serrulatus", viewW: 220, viewH: 220, build: () => buildCladoceran("carapaça alta", { eggs: 7, wide: 14, tall: 18, rotation: -4 }) },
+        { id: "nauplio-cladocera-generico", group: "Cladocera", label: "Náuplio genérico de Cladocera", name: "nauplio-cladocera-generico", viewW: 220, viewH: 220, build: buildCladoceraNauplio },
+        { id: "nauplio-completo", group: "Copepoda", label: "Náuplio de Copepoda", name: "nauplio-copepoda", viewW: 220, viewH: 220, build: buildNauplio },
+        { id: "dendrocephalus-femea", group: "Anostraca", label: "Dendrocephalus brasiliensis fêmea", name: "dendrocephalus-brasiliensis-femea", viewW: 360, viewH: 240, build: () => buildDendrocephalus("fêmea") },
+        { id: "dendrocephalus-macho", group: "Anostraca", label: "Dendrocephalus brasiliensis macho", name: "dendrocephalus-brasiliensis-macho", viewW: 360, viewH: 240, build: () => buildDendrocephalus("macho") }
+      ];
+
+      const anatomyCatalog = {
+        "rotifera-corona": {
+          label: "Corona de Rotifera",
+          build: () => {
+            const gold = "#ffd166";
+            const parts = [
+              anatomyPart("line", "arco da corona", -38, -42, 76, 4, { stroke: gold, strokeWidth: 3, opacity: 0.78 })
+            ];
+            addCilia(parts, "cílio da corona", state.viewW / 2 - 49, state.viewH / 2 - 60, [[0, -42, 23], [10, -32, 22], [20, -22, 21], [31, -10, 20], [42, 0, 20], [53, 10, 20], [64, 22, 21], [74, 32, 22], [84, 42, 23]], gold);
+            return parts;
+          }
+        },
+        "rotifera-lorica": {
+          label: "Lórica de Rotifera",
+          build: () => [
+            anatomyPart("polygon", "lórica", -54, -60, 108, 112, { fill: "#ffd166", stroke: "#ffe7a2", strokeWidth: 2, opacity: 0.55 }),
+            anatomyPart("line", "placa da lórica", -38, -8, 76, 4, { stroke: "#ffffff", strokeWidth: 1, opacity: 0.28 }),
+            anatomyPart("triangle", "espinho anterior esquerdo", -44, -84, 18, 34, { rotation: -20, fill: "#ffe7a2", stroke: "#d6a448" }),
+            anatomyPart("triangle", "espinho anterior direito", 26, -84, 18, 34, { rotation: 20, fill: "#ffe7a2", stroke: "#d6a448" })
+          ]
+        },
+        "rotifera-mastax": {
+          label: "Mastax",
+          build: () => [
+            anatomyPart("ellipse", "mastax", -18, -12, 36, 24, { fill: "#4e320e", stroke: "#ffffff", strokeWidth: 1, opacity: 0.42 }),
+            anatomyPart("line", "trofo esquerdo", -13, -1, 16, 3, { rotation: 18, stroke: "#ffe7a2", strokeWidth: 1.2, opacity: 0.72 }),
+            anatomyPart("line", "trofo direito", -2, -1, 16, 3, { rotation: -18, stroke: "#ffe7a2", strokeWidth: 1.2, opacity: 0.72 })
+          ]
+        },
+        "rotifera-foot-toes": {
+          label: "Pé e dedos de Rotifera",
+          build: () => [
+            anatomyPart("capsule", "pé retrátil", -8, -22, 16, 48, { fill: "#ffd166", stroke: "#ffe7a2", strokeWidth: 1, opacity: 0.45 }),
+            anatomyPart("capsule", "dedo esquerdo", -9, 22, 3, 28, { rotation: 13, fill: "#ffd166", stroke: "#ffd166", strokeWidth: 0, opacity: 0.86 }),
+            anatomyPart("capsule", "dedo direito", 6, 22, 3, 28, { rotation: -13, fill: "#ffd166", stroke: "#ffd166", strokeWidth: 0, opacity: 0.86 })
+          ]
+        },
+        "rotifera-polyarthra-blades": {
+          label: "Lâminas de Polyarthra",
+          build: () => [
+            anatomyPart("capsule", "lâmina 1", -6, -56, 5, 112, { rotation: -24, fill: "#ffe7a2", stroke: "#ffd166", strokeWidth: 1, opacity: 0.76 }),
+            anatomyPart("capsule", "lâmina 2", 0, -58, 5, 118, { rotation: 0, fill: "#ffe7a2", stroke: "#ffd166", strokeWidth: 1, opacity: 0.76 }),
+            anatomyPart("capsule", "lâmina 3", 6, -56, 5, 112, { rotation: 24, fill: "#ffe7a2", stroke: "#ffd166", strokeWidth: 1, opacity: 0.76 })
+          ]
+        },
+        "rotifera-free-egg": {
+          label: "Ovo livre de rotífero",
+          build: () => [
+            anatomyPart("egg", "ovo livre", -20, -28, 40, 56, { fill: "#fff0a8", stroke: "#c9962e", strokeWidth: 1.4, opacity: 0.82 }),
+            anatomyPart("ellipse", "granulação do ovo", -4, -6, 8, 8, { fill: "#ffffff", stroke: "#ffffff", strokeWidth: 0, opacity: 0.4 })
+          ]
+        },
+        "cladocera-carapace": {
+          label: "Carapaça de Cladocera",
+          build: () => [
+            anatomyPart("ellipse", "carapaça bivalve", -58, -48, 116, 104, { rotation: -7, fill: "#97e08c", stroke: "#d2ffd0", strokeWidth: 2, opacity: 0.45 }),
+            anatomyPart("line", "margem ventral", -48, 24, 78, 4, { rotation: 4, stroke: "#d2ffd0", strokeWidth: 1.4, opacity: 0.5 })
+          ]
+        },
+        "cladocera-head-eye": {
+          label: "Cabeça e olho composto",
+          build: () => [
+            anatomyPart("ellipse", "cabeça", 10, -38, 42, 36, { fill: "#97e08c", stroke: "#d2ffd0", strokeWidth: 1.5, opacity: 0.55 }),
+            anatomyPart("eye", "olho composto", 31, -30, 12, 12, { fill: "#0a1820", stroke: "#0a1820" }),
+            anatomyPart("ellipse", "ocelo", 26, -12, 5, 5, { fill: "#6b1f1f", stroke: "#6b1f1f", strokeWidth: 0 })
+          ]
+        },
+        "cladocera-antenna-ii": {
+          label: "Antena II birramosa",
+          build: () => [
+            anatomyPart("line", "protopodito antenal", 0, -8, 42, 4, { rotation: -34, stroke: "#97e08c", strokeWidth: 4, opacity: 0.82 }),
+            anatomyPart("line", "endopodito", 29, -32, 52, 3, { rotation: -36, stroke: "#d2ffd0", strokeWidth: 2.4, opacity: 0.76 }),
+            anatomyPart("line", "exopodito", 27, -20, 58, 3, { rotation: 18, stroke: "#d2ffd0", strokeWidth: 2.4, opacity: 0.76 }),
+            anatomyPart("line", "seta plumosa 1", 72, -56, 24, 2, { rotation: -54, stroke: "#d2ffd0", strokeWidth: 1.3, opacity: 0.62 }),
+            anatomyPart("line", "seta plumosa 2", 78, -10, 24, 2, { rotation: 38, stroke: "#d2ffd0", strokeWidth: 1.3, opacity: 0.62 })
+          ]
+        },
+        "cladocera-brood-eggs": {
+          label: "Ovos dorsais de Cladocera",
+          build: () => [
+            anatomyPart("egg", "ovo dorsal 1", -22, -26, 20, 24, { fill: "#fff8c8", stroke: "#e6d976", strokeWidth: 1, opacity: 0.86 }),
+            anatomyPart("egg", "ovo dorsal 2", 0, -28, 20, 24, { fill: "#fff8c8", stroke: "#e6d976", strokeWidth: 1, opacity: 0.86 }),
+            anatomyPart("egg", "ovo dorsal 3", 22, -24, 20, 24, { fill: "#fff8c8", stroke: "#e6d976", strokeWidth: 1, opacity: 0.86 })
+          ]
+        },
+        "cladocera-postabdomen": {
+          label: "Pós-abdome e garras",
+          build: () => [
+            anatomyPart("capsule", "pós-abdome", -18, -8, 52, 16, { rotation: 28, fill: "#97e08c", stroke: "#d2ffd0", strokeWidth: 1.4, opacity: 0.64 }),
+            anatomyPart("line", "garra terminal 1", 26, 12, 26, 3, { rotation: 44, stroke: "#244235", strokeWidth: 2 }),
+            anatomyPart("line", "garra terminal 2", 29, 8, 26, 3, { rotation: 18, stroke: "#244235", strokeWidth: 2 })
+          ]
+        },
+        "cladocera-ephippium": {
+          label: "Efípio",
+          build: () => [
+            anatomyPart("capsule", "efípio escuro", -28, -18, 56, 36, { fill: "#5a3c25", stroke: "#2f2318", strokeWidth: 2, opacity: 0.72 }),
+            anatomyPart("egg", "ovo de resistência", -10, -11, 20, 24, { fill: "#3b2718", stroke: "#d7b24a", strokeWidth: 1, opacity: 0.92 })
+          ]
+        },
+        "copepoda-prosome": {
+          label: "Prossoma",
+          build: () => [
+            anatomyPart("ellipse", "prossoma", -36, -52, 72, 104, { fill: "#8fddff", stroke: "#d7f6ff", strokeWidth: 2, opacity: 0.48 }),
+            anatomyPart("eye", "olho naupliar", -5, -32, 10, 10, { fill: "#c53030", stroke: "#4d1111" })
+          ]
+        },
+        "copepoda-urosome": {
+          label: "Urossoma segmentado",
+          build: () => [
+            anatomyPart("capsule", "urossoma 1", -11, -34, 22, 30, { fill: "#8fddff", stroke: "#d7f6ff", strokeWidth: 1, opacity: 0.52 }),
+            anatomyPart("capsule", "urossoma 2", -9, -7, 18, 30, { fill: "#8fddff", stroke: "#d7f6ff", strokeWidth: 1, opacity: 0.5 }),
+            anatomyPart("capsule", "urossoma 3", -7, 20, 14, 28, { fill: "#8fddff", stroke: "#d7f6ff", strokeWidth: 1, opacity: 0.48 })
+          ]
+        },
+        "copepoda-antennules": {
+          label: "Antênulas",
+          build: () => [
+            anatomyPart("line", "antênula esquerda", -4, -26, 92, 4, { rotation: -154, stroke: "#8fddff", strokeWidth: 3, opacity: 0.76 }),
+            anatomyPart("line", "antênula direita", -88, -26, 92, 4, { rotation: -26, stroke: "#8fddff", strokeWidth: 3, opacity: 0.76 })
+          ]
+        },
+        "copepoda-egg-sacs": {
+          label: "Sacos ovígeros pareados",
+          build: () => [
+            anatomyPart("egg", "saco ovígero esquerdo", -42, -10, 28, 48, { rotation: 18, fill: "#8fddff", stroke: "#d7f6ff", strokeWidth: 1.2, opacity: 0.38 }),
+            anatomyPart("egg", "saco ovígero direito", 14, -10, 28, 48, { rotation: -18, fill: "#8fddff", stroke: "#d7f6ff", strokeWidth: 1.2, opacity: 0.38 })
+          ]
+        },
+        "copepoda-caudal-rami": {
+          label: "Ramos caudais",
+          build: () => [
+            anatomyPart("line", "ramo caudal esquerdo", -8, -2, 34, 4, { rotation: 118, stroke: "#8fddff", strokeWidth: 2.5 }),
+            anatomyPart("line", "ramo caudal direito", 6, -2, 34, 4, { rotation: 62, stroke: "#8fddff", strokeWidth: 2.5 }),
+            anatomyPart("line", "seta caudal esquerda", -28, 22, 28, 2, { rotation: 96, stroke: "#d7f6ff", strokeWidth: 1.4 }),
+            anatomyPart("line", "seta caudal direita", 26, 22, 28, 2, { rotation: 84, stroke: "#d7f6ff", strokeWidth: 1.4 })
+          ]
+        },
+        "copepoda-naupliar-eye": {
+          label: "Olho naupliar",
+          build: () => [
+            anatomyPart("eye", "olho naupliar vermelho", -8, -8, 16, 16, { fill: "#c53030", stroke: "#4d1111" }),
+            anatomyPart("ellipse", "brilho do olho", -3, -5, 4, 4, { fill: "#ffd2d2", stroke: "#ffd2d2", strokeWidth: 0, opacity: 0.8 })
+          ]
+        },
+        "anostraca-trunk": {
+          label: "Tronco segmentado",
+          build: () => [
+            anatomyPart("capsule", "tronco alongado", -76, -24, 152, 48, { fill: "#ffb787", stroke: "#ffd9b8", strokeWidth: 2, opacity: 0.55 }),
+            anatomyPart("line", "segmento 1", -44, -24, 4, 48, { rotation: 90, stroke: "#ffd9b8", strokeWidth: 1, opacity: 0.5 }),
+            anatomyPart("line", "segmento 2", -10, -24, 4, 48, { rotation: 90, stroke: "#ffd9b8", strokeWidth: 1, opacity: 0.5 }),
+            anatomyPart("line", "segmento 3", 24, -24, 4, 48, { rotation: 90, stroke: "#ffd9b8", strokeWidth: 1, opacity: 0.5 })
+          ]
+        },
+        "anostraca-stalked-eyes": {
+          label: "Olhos pedunculados",
+          build: () => [
+            anatomyPart("line", "pedúnculo esquerdo", -14, -4, 38, 4, { rotation: -112, stroke: "#ffd9b8", strokeWidth: 3 }),
+            anatomyPart("line", "pedúnculo direito", 14, -4, 38, 4, { rotation: -68, stroke: "#ffd9b8", strokeWidth: 3 }),
+            anatomyPart("ellipse", "olho esquerdo", -36, -48, 16, 14, { fill: "#0a1820", stroke: "#0a1820" }),
+            anatomyPart("ellipse", "olho direito", 20, -48, 16, 14, { fill: "#0a1820", stroke: "#0a1820" })
+          ]
+        },
+        "anostraca-phyllopods": {
+          label: "Filópodes",
+          build: () => Array.from({ length: 7 }, (_, i) => anatomyPart("leaf", `filópode ${i + 1}`, -48 + i * 16, 10, 22, 36, { rotation: 82, fill: "#ffd9b8", stroke: "#ffb787", strokeWidth: 1, opacity: 0.5 }))
+        },
+        "anostraca-ovisac": {
+          label: "Ovissaco",
+          build: () => [
+            anatomyPart("ellipse", "ovissaco", -48, -16, 96, 38, { fill: "#dcb45a", stroke: "#8b5a2b", strokeWidth: 2, opacity: 0.52 }),
+            anatomyPart("polygon", "cisto 1", -24, -4, 10, 10, { fill: "#6b4423", stroke: "#6b4423", strokeWidth: 0 }),
+            anatomyPart("polygon", "cisto 2", -2, 2, 10, 10, { fill: "#6b4423", stroke: "#6b4423", strokeWidth: 0 }),
+            anatomyPart("polygon", "cisto 3", 20, -4, 10, 10, { fill: "#6b4423", stroke: "#6b4423", strokeWidth: 0 })
+          ]
+        },
+        "anostraca-frontal-appendage": {
+          label: "Apêndice frontal",
+          build: () => [
+            anatomyPart("line", "apêndice frontal", -8, -8, 72, 4, { rotation: 118, stroke: "#8b5a2b", strokeWidth: 3 }),
+            anatomyPart("line", "ramo ventral", -26, 22, 28, 3, { rotation: -20, stroke: "#8b5a2b", strokeWidth: 2 }),
+            anatomyPart("line", "ramo dorsal", -32, 10, 30, 3, { rotation: -58, stroke: "#8b5a2b", strokeWidth: 2 })
+          ]
+        },
+        "anostraca-furca": {
+          label: "Furca caudal",
+          build: () => [
+            anatomyPart("line", "furca superior", -8, -5, 40, 4, { rotation: -28, stroke: "#ffd9b8", strokeWidth: 2.4 }),
+            anatomyPart("line", "furca inferior", -8, 7, 40, 4, { rotation: 28, stroke: "#ffd9b8", strokeWidth: 2.4 })
+          ]
+        }
+      };
+
+      function svgStyle(part, forceFill = false) {
+        const attrs = [
+          `opacity="${round(part.opacity, 2)}"`,
+          `stroke="${escapeHtml(part.stroke)}"`,
+          `stroke-width="${round(part.strokeWidth, 2)}"`
+        ];
+        if (part.type === "line" && !forceFill) {
+          attrs.push(`fill="none"`);
+          attrs.push(`stroke-linecap="round"`);
+        } else {
+          attrs.push(`fill="${escapeHtml(part.fill)}"`);
+        }
+        return attrs.join(" ");
+      }
+
+      function shapeSvg(part, interactive = false) {
+        const common = [
+          interactive ? `class="shapeNode"` : "",
+          interactive ? `data-id="${part.id}"` : "",
+          `data-type="${part.type}"`,
+          svgStyle(part),
+          `transform="${transform(part)}"`
+        ].filter(Boolean).join(" ");
+
+        if (part.type === "ellipse" || part.type === "eye") {
+          const cx = part.x + part.w / 2;
+          const cy = part.y + part.h / 2;
+          const main = `<ellipse ${common} cx="${round(cx, 2)}" cy="${round(cy, 2)}" rx="${round(part.w / 2, 2)}" ry="${round(part.h / 2, 2)}"></ellipse>`;
+          if (part.type !== "eye") return main;
+          const pupil = `<circle ${interactive ? `class="shapeNode" data-id="${part.id}"` : ""} data-type="eye-pupil" cx="${round(cx + part.w * 0.18, 2)}" cy="${round(cy - part.h * 0.12, 2)}" r="${round(Math.min(part.w, part.h) * 0.19, 2)}" fill="#17211d" transform="${transform(part)}"></circle>`;
+          return `<g data-id="${part.id}" data-type="eye">${main}${pupil}</g>`;
+        }
+        if (part.type === "capsule" || part.type === "rect") {
+          const rx = part.type === "capsule" ? Math.min(part.w, part.h) / 2 : Math.min(part.corner, Math.min(part.w, part.h) / 2);
+          return `<rect ${common} x="${round(part.x, 2)}" y="${round(part.y, 2)}" width="${round(part.w, 2)}" height="${round(part.h, 2)}" rx="${round(rx, 2)}"></rect>`;
+        }
+        if (part.type === "triangle") {
+          return `<polygon ${common} points="${trianglePoints(part)}"></polygon>`;
+        }
+        if (part.type === "diamond") {
+          return `<polygon ${common} points="${diamondPoints(part)}"></polygon>`;
+        }
+        if (part.type === "star") {
+          return `<polygon ${common} points="${starPoints(part)}"></polygon>`;
+        }
+        if (part.type === "polygon") {
+          return `<polygon ${common} points="${polygonPoints(part, part.sides || 6)}"></polygon>`;
+        }
+        if (part.type === "line") {
+          const y = part.y + part.h / 2;
+          return `<line ${common} x1="${round(part.x, 2)}" y1="${round(y, 2)}" x2="${round(part.x + part.w, 2)}" y2="${round(y, 2)}"></line>`;
+        }
+        if (part.type === "wing") {
+          return `<path ${common} d="${wingPath(part)}"></path>`;
+        }
+        if (part.type === "leaf") {
+          return `<path ${common} d="${leafPath(part)}"></path>`;
+        }
+        if (part.type === "drop") {
+          return `<path ${common} d="${dropPath(part)}"></path>`;
+        }
+        if (part.type === "egg") {
+          return `<path ${common} d="${eggPath(part)}"></path>`;
+        }
+        if (part.type === "crescent") {
+          return `<path ${common} d="${crescentPath(part)}"></path>`;
+        }
+        return "";
+      }
+
+      function render() {
+        svg.setAttribute("viewBox", `0 0 ${state.viewW} ${state.viewH}`);
+        bgRect.setAttribute("width", state.viewW);
+        bgRect.setAttribute("height", state.viewH);
+        if (state.bg === "checker") {
+          bgRect.setAttribute("fill", "url(#checker)");
+        } else if (state.bg === "transparent") {
+          bgRect.setAttribute("fill", "transparent");
+        } else {
+          bgRect.setAttribute("fill", state.bg);
+        }
+
+        const frameWidth = Math.max(360, Math.min(1180, state.viewW * 2.08 * state.zoom));
+        canvasFrame.style.aspectRatio = `${state.viewW} / ${state.viewH}`;
+        canvasFrame.style.setProperty("--frame-width", `${frameWidth}px`);
+        shapeLayer.innerHTML = state.parts.map(part => shapeSvg(part, true)).join("");
+        renderSelection();
+        renderLayers();
+        renderInspector();
+        renderExports();
+        renderMetrics();
+      }
+
+      function renderSelection() {
+        const part = selectedPart();
+        if (!part) {
+          selectionLayer.innerHTML = "";
+          return;
+        }
+        const { cx, cy } = partCenter(part);
+        const handleSize = Math.max(6, Math.min(state.viewW, state.viewH) * 0.02);
+        const rotateY = part.y - 20;
+        selectionLayer.innerHTML = `
+          <line x1="${round(cx, 2)}" y1="${round(part.y, 2)}" x2="${round(cx, 2)}" y2="${round(rotateY, 2)}" stroke="#9d3e63" stroke-width="1.3" transform="${transform(part)}"></line>
+          <rect class="selectionBox" x="${round(part.x, 2)}" y="${round(part.y, 2)}" width="${round(part.w, 2)}" height="${round(part.h, 2)}" transform="${transform(part)}"></rect>
+          <rect class="resizeHandle" data-handle="nw" x="${round(part.x - handleSize / 2, 2)}" y="${round(part.y - handleSize / 2, 2)}" width="${handleSize}" height="${handleSize}" transform="${transform(part)}"></rect>
+          <rect class="resizeHandle" data-handle="se" x="${round(part.x + part.w - handleSize / 2, 2)}" y="${round(part.y + part.h - handleSize / 2, 2)}" width="${handleSize}" height="${handleSize}" transform="${transform(part)}"></rect>
+          <circle class="rotateHandle" data-handle="rotate" cx="${round(cx, 2)}" cy="${round(rotateY, 2)}" r="${round(handleSize * 0.72, 2)}" transform="${transform(part)}"></circle>
+        `;
+      }
+
+      function renderLayers() {
+        ui.partCount.textContent = `${state.parts.length} ${state.parts.length === 1 ? "parte" : "partes"}`;
+        if (!state.parts.length) {
+          ui.layerList.innerHTML = `<div class="emptyState">Sem camadas ainda.</div>`;
+          return;
+        }
+        ui.layerList.innerHTML = [...state.parts].reverse().map(part => `
+          <button class="layerBtn ${part.id === state.selectedId ? "isActive" : ""}" type="button" data-layer="${part.id}">
+            <span class="swatch" style="background:${part.fill}"></span>
+            <span>
+              <span class="layerName">${escapeHtml(part.name)}</span>
+              <span class="layerType">${typeLabels[part.type] || part.type}</span>
+            </span>
+            <span class="layerType">${state.parts.indexOf(part) + 1}</span>
+          </button>
+        `).join("");
+      }
+
+      function setInputValue(input, value) {
+        if (document.activeElement !== input) input.value = value;
+      }
+
+      function renderInspector() {
+        const part = selectedPart();
+        ui.emptyInspector.classList.toggle("hidden", Boolean(part));
+        ui.inspectorFields.classList.toggle("hidden", !part);
+        if (!part) return;
+        setInputValue(ui.partNameInput, part.name);
+        setInputValue(ui.xInput, round(part.x, 1));
+        setInputValue(ui.yInput, round(part.y, 1));
+        setInputValue(ui.wInput, round(part.w, 1));
+        setInputValue(ui.hInput, round(part.h, 1));
+        setInputValue(ui.rotInput, round(part.rotation, 0));
+        setInputValue(ui.rotNumberInput, round(part.rotation, 1));
+        setInputValue(ui.opacityInput, round(part.opacity, 2));
+        setInputValue(ui.fillInput, part.fill);
+        setInputValue(ui.strokeInput, part.stroke);
+        setInputValue(ui.strokeWidthInput, round(part.strokeWidth, 1));
+        setInputValue(ui.cornerInput, round(part.corner, 1));
+      }
+
+      function renderMetrics() {
+        const part = selectedPart();
+        ui.assetSizeLabel.textContent = `${state.viewW} x ${state.viewH}`;
+        ui.selectedMetric.textContent = part ? part.name : "Nada selecionado";
+        ui.boundsMetric.textContent = part ? `${round(part.w, 0)} x ${round(part.h, 0)}` : "0 x 0";
+        const code = currentCode();
+        ui.codeMetric.textContent = `${code.split("\n").length} linhas`;
+        ui.savedMetric.textContent = state.dirty ? "Alterado" : "Pronto";
+      }
+
+      function markDirty() {
+        state.dirty = true;
+        render();
+      }
+
+      function setStatus(text) {
+        ui.statusText.textContent = text;
+      }
+
+      function updatePart(id, patch) {
+        const part = state.parts.find(item => item.id === id);
+        if (!part) return;
+        Object.assign(part, patch);
+        part.w = Math.max(1, number(part.w, 1));
+        part.h = Math.max(1, number(part.h, 1));
+        part.opacity = Math.max(0, Math.min(1, number(part.opacity, 1)));
+        part.strokeWidth = Math.max(0, number(part.strokeWidth, 0));
+        markDirty();
+      }
+
+      function selectPart(id) {
+        state.selectedId = id;
+        render();
+      }
+
+      function addPart(type, overrides = {}) {
+        const part = makePart(type, overrides);
+        state.parts.push(part);
+        state.selectedId = part.id;
+        setStatus(`${part.name} adicionada.`);
+        markDirty();
+      }
+
+      function addParts(parts, label) {
+        if (!parts.length) return;
+        state.parts.push(...parts);
+        state.selectedId = parts[parts.length - 1].id;
+        setStatus(`${label} inserido.`);
+        markDirty();
+      }
+
+      function addAnatomy(id) {
+        const item = anatomyCatalog[id];
+        if (!item) return;
+        addParts(item.build(), item.label);
+      }
+
+      function deleteSelected() {
+        const part = selectedPart();
+        if (!part) return;
+        state.parts = state.parts.filter(item => item.id !== part.id);
+        state.selectedId = state.parts.length ? state.parts[Math.min(state.parts.length - 1, 0)].id : null;
+        setStatus(`${part.name} apagada.`);
+        markDirty();
+      }
+
+      function duplicateSelected() {
+        const part = selectedPart();
+        if (!part) return;
+        const copy = { ...part, id: uid(), name: part.name + " copia", x: part.x + 12, y: part.y + 12 };
+        state.parts.push(copy);
+        state.selectedId = copy.id;
+        setStatus(`${part.name} duplicada.`);
+        markDirty();
+      }
+
+      function moveLayer(direction) {
+        const index = state.parts.findIndex(part => part.id === state.selectedId);
+        if (index < 0) return;
+        const next = index + direction;
+        if (next < 0 || next >= state.parts.length) return;
+        const [part] = state.parts.splice(index, 1);
+        state.parts.splice(next, 0, part);
+        markDirty();
+      }
+
+      function centerSelected(axis) {
+        const part = selectedPart();
+        if (!part) {
+          setStatus("Selecione uma parte para centralizar.");
+          return;
+        }
+        const patch = {};
+        if (axis === "x") patch.x = state.viewW / 2 - part.w / 2;
+        if (axis === "y") patch.y = state.viewH / 2 - part.h / 2;
+        updatePart(part.id, patch);
+        setStatus(axis === "x" ? "Parte centralizada na horizontal." : "Parte centralizada na vertical.");
+      }
+
+      function rotateSelected(delta) {
+        const part = selectedPart();
+        if (!part) {
+          setStatus("Selecione uma parte para girar.");
+          return;
+        }
+        updatePart(part.id, { rotation: part.rotation + delta });
+        setStatus(delta < 0 ? "Parte girada para a esquerda." : "Parte girada para a direita.");
+      }
+
+      function snapSelected(grid = 5) {
+        const part = selectedPart();
+        if (!part) {
+          setStatus("Selecione uma parte para ajustar à grade.");
+          return;
+        }
+        updatePart(part.id, {
+          x: Math.round(part.x / grid) * grid,
+          y: Math.round(part.y / grid) * grid,
+          w: Math.max(grid, Math.round(part.w / grid) * grid),
+          h: Math.max(grid, Math.round(part.h / grid) * grid)
+        });
+        setStatus("Parte ajustada à grade de 5 px.");
+      }
+
+      function fitViewToContent(padding = 18) {
+        if (!state.parts.length) {
+          setStatus("Não há partes para aparar o quadro.");
+          return;
+        }
+        const minX = Math.min(...state.parts.map(part => part.x));
+        const minY = Math.min(...state.parts.map(part => part.y));
+        const maxX = Math.max(...state.parts.map(part => part.x + part.w));
+        const maxY = Math.max(...state.parts.map(part => part.y + part.h));
+        const offsetX = minX - padding;
+        const offsetY = minY - padding;
+        state.parts.forEach(part => {
+          part.x -= offsetX;
+          part.y -= offsetY;
+        });
+        state.viewW = Math.max(64, Math.ceil(maxX - minX + padding * 2));
+        state.viewH = Math.max(64, Math.ceil(maxY - minY + padding * 2));
+        ui.viewWInput.value = state.viewW;
+        ui.viewHInput.value = state.viewH;
+        setStatus("Quadro aparado ao conteúdo.");
+        markDirty();
+      }
+
+      function pointFromEvent(event) {
+        const pt = svg.createSVGPoint();
+        pt.x = event.clientX;
+        pt.y = event.clientY;
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        return pt.matrixTransform(ctm.inverse());
+      }
+
+      function pointerDown(event) {
+        const handle = event.target.dataset.handle;
+        const node = event.target.closest("[data-id]");
+        if (handle && selectedPart()) {
+          pointerMode = handle === "rotate" ? "rotate" : "resize";
+        } else if (node) {
+          selectPart(node.dataset.id);
+          pointerMode = "drag";
+        } else {
+          state.selectedId = null;
+          render();
+          return;
+        }
+
+        const part = selectedPart();
+        if (!part) return;
+        event.preventDefault();
+        svg.setPointerCapture(event.pointerId);
+        const p = pointFromEvent(event);
+        pointerStart = {
+          pointerId: event.pointerId,
+          x: p.x,
+          y: p.y,
+          part: { ...part },
+          handle
+        };
+      }
+
+      function pointerMove(event) {
+        if (!pointerStart || pointerStart.pointerId !== event.pointerId) return;
+        const part = selectedPart();
+        if (!part) return;
+        event.preventDefault();
+        const p = pointFromEvent(event);
+        const dx = p.x - pointerStart.x;
+        const dy = p.y - pointerStart.y;
+
+        if (pointerMode === "drag") {
+          Object.assign(part, {
+            x: pointerStart.part.x + dx,
+            y: pointerStart.part.y + dy
+          });
+        } else if (pointerMode === "resize") {
+          if (pointerStart.handle === "nw") {
+            const nextX = Math.min(pointerStart.part.x + dx, pointerStart.part.x + pointerStart.part.w - 4);
+            const nextY = Math.min(pointerStart.part.y + dy, pointerStart.part.y + pointerStart.part.h - 4);
+            part.x = nextX;
+            part.y = nextY;
+            part.w = Math.max(4, pointerStart.part.x + pointerStart.part.w - nextX);
+            part.h = Math.max(4, pointerStart.part.y + pointerStart.part.h - nextY);
+          } else {
+            part.w = Math.max(4, pointerStart.part.w + dx);
+            part.h = Math.max(4, pointerStart.part.h + dy);
+          }
+        } else if (pointerMode === "rotate") {
+          const { cx, cy } = partCenter(pointerStart.part);
+          const startAngle = Math.atan2(pointerStart.y - cy, pointerStart.x - cx);
+          const nextAngle = Math.atan2(p.y - cy, p.x - cx);
+          part.rotation = pointerStart.part.rotation + (nextAngle - startAngle) * 180 / Math.PI;
+        }
+
+        state.dirty = true;
+        render();
+      }
+
+      function pointerUp(event) {
+        if (pointerStart && pointerStart.pointerId === event.pointerId) {
+          pointerStart = null;
+          pointerMode = null;
+        }
+      }
+
+      function setAssetSize() {
+        state.viewW = Math.max(64, number(ui.viewWInput.value, 360));
+        state.viewH = Math.max(64, number(ui.viewHInput.value, 260));
+        state.name = ui.assetNameInput.value || "asset";
+        state.bg = ui.bgSelect.value;
+        markDirty();
+      }
+
+      function populateTemplateSelect() {
+        const groups = [...new Set(templateCatalog.map(item => item.group))];
+        ui.templateSelect.innerHTML = groups.map(group => {
+          const options = templateCatalog
+            .filter(item => item.group === group)
+            .map(item => `<option value="${item.id}">${escapeHtml(item.label)}</option>`)
+            .join("");
+          return `<optgroup label="${escapeHtml(group)}">${options}</optgroup>`;
+        }).join("");
+        ui.templateSelect.value = "polyarthra-preview";
+      }
+
+      function loadTemplate(id = ui.templateSelect.value) {
+        const template = templateCatalog.find(item => item.id === id);
+        if (!template) return;
+        state.name = template.name;
+        state.viewW = template.viewW;
+        state.viewH = template.viewH;
+        state.bg = "checker";
+        state.parts = template.build();
+        state.selectedId = state.parts[0]?.id || null;
+        state.zoom = 1;
+        ui.assetNameInput.value = state.name;
+        ui.viewWInput.value = state.viewW;
+        ui.viewHInput.value = state.viewH;
+        ui.bgSelect.value = state.bg;
+        state.dirty = true;
+        setStatus(`${template.label} inserido.`);
+        render();
+      }
+
+      function renderExports() {
+        ui.svgCode.value = exportSvg();
+        ui.domCode.value = exportDom();
+        ui.canvasCode.value = exportCanvas();
+        ui.exportModeLabel.textContent = state.exportMode === "svg" ? "SVG" : state.exportMode === "dom" ? "HTML/CSS" : "Canvas";
+      }
+
+      function exportSvg() {
+        const name = sanitizeName(state.name);
+        const shapes = state.parts.map(part => "    " + shapeSvg(part, false)).join("\n");
+        return `<div class="${name}-asset" role="img" aria-label="${escapeHtml(state.name)}">\n  <svg viewBox="0 0 ${state.viewW} ${state.viewH}" xmlns="http://www.w3.org/2000/svg">\n${shapes}\n  </svg>\n</div>\n\n<style>\n.${name}-asset {\n  width: ${state.viewW}px;\n  max-width: 100%;\n  aspect-ratio: ${state.viewW} / ${state.viewH};\n}\n.${name}-asset svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n  overflow: visible;\n}\n</style>`;
+      }
+
+      function domClip(part) {
+        if (part.type === "triangle") return "clip-path: polygon(50% 0, 100% 100%, 0 100%);";
+        if (part.type === "diamond") return "clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);";
+        if (part.type === "polygon") return "clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);";
+        if (part.type === "star") return "clip-path: polygon(50% 0, 61% 34%, 98% 35%, 68% 56%, 79% 91%, 50% 70%, 21% 91%, 32% 56%, 2% 35%, 39% 34%);";
+        if (part.type === "drop") return "clip-path: polygon(50% 0, 78% 28%, 90% 58%, 72% 88%, 50% 100%, 24% 88%, 10% 60%, 22% 28%);";
+        if (part.type === "egg") return "clip-path: ellipse(46% 50% at 50% 54%);";
+        if (part.type === "crescent") return "clip-path: polygon(82% 4%, 58% 8%, 40% 25%, 36% 50%, 48% 75%, 84% 82%, 66% 100%, 30% 96%, 10% 70%, 12% 34%, 38% 8%);";
+        if (part.type === "wing") return "clip-path: polygon(5% 56%, 18% 20%, 48% 0, 82% 10%, 96% 38%, 78% 78%, 44% 100%, 16% 88%);";
+        if (part.type === "leaf") return "clip-path: polygon(4% 68%, 20% 18%, 56% 0, 96% 22%, 82% 74%, 42% 100%);";
+        return "";
+      }
+
+      function exportDom() {
+        const name = sanitizeName(state.name);
+        const html = state.parts.map((part, index) => `  <span class="part p${index + 1}" aria-hidden="true"></span>`).join("\n");
+        const css = state.parts.map((part, index) => {
+          const radius = part.type === "ellipse" || part.type === "eye" ? "50%" : part.type === "capsule" || part.type === "line" ? "999px" : `${round(part.corner, 0)}px`;
+          const background = part.type === "line" ? part.stroke : part.fill;
+          const border = part.type === "line" ? "0" : `${round(part.strokeWidth, 1)}px solid ${part.stroke}`;
+          const extra = domClip(part);
+          return `.${name} .p${index + 1} {\n  left: ${round(part.x, 1)}px;\n  top: ${round(part.y, 1)}px;\n  width: ${round(part.w, 1)}px;\n  height: ${round(part.h, 1)}px;\n  background: ${background};\n  border: ${border};\n  border-radius: ${radius};\n  opacity: ${round(part.opacity, 2)};\n  transform: rotate(${round(part.rotation, 1)}deg);\n  ${extra}\n}`;
+        }).join("\n\n");
+        return `<div class="${name}" role="img" aria-label="${escapeHtml(state.name)}">\n${html}\n</div>\n\n<style>\n.${name} {\n  position: relative;\n  width: ${state.viewW}px;\n  height: ${state.viewH}px;\n  transform-origin: center;\n}\n.${name} .part {\n  position: absolute;\n  display: block;\n  transform-origin: center;\n}\n${css}\n</style>`;
+      }
+
+      function canvasDrawPart(part) {
+        const x = round(part.x - state.viewW / 2, 2);
+        const y = round(part.y - state.viewH / 2, 2);
+        const w = round(part.w, 2);
+        const h = round(part.h, 2);
+        const cx = round(x + w / 2, 2);
+        const cy = round(y + h / 2, 2);
+        const rot = round(part.rotation * Math.PI / 180, 5);
+        const fill = part.fill;
+        const stroke = part.stroke;
+        const sw = round(part.strokeWidth, 2);
+        const alpha = round(part.opacity, 2);
+        const lines = [
+          "  ctx.save();",
+          `  ctx.globalAlpha *= ${alpha};`,
+          `  ctx.translate(${cx}, ${cy});`,
+          `  ctx.rotate(${rot});`,
+          `  ctx.translate(${-round(w / 2, 2)}, ${-round(h / 2, 2)});`,
+          `  ctx.fillStyle = "${fill}";`,
+          `  ctx.strokeStyle = "${stroke}";`,
+          `  ctx.lineWidth = ${sw};`
+        ];
+        if (part.type === "ellipse" || part.type === "eye") {
+          lines.push("  ctx.beginPath();", `  ctx.ellipse(${round(w / 2, 2)}, ${round(h / 2, 2)}, ${round(w / 2, 2)}, ${round(h / 2, 2)}, 0, 0, Math.PI * 2);`, "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+          if (part.type === "eye") {
+            lines.push(`  ctx.fillStyle = "#17211d";`, "  ctx.beginPath();", `  ctx.arc(${round(w * 0.68, 2)}, ${round(h * 0.38, 2)}, ${round(Math.min(w, h) * 0.19, 2)}, 0, Math.PI * 2);`, "  ctx.fill();");
+          }
+        } else if (part.type === "capsule" || part.type === "rect") {
+          const radius = part.type === "capsule" ? Math.min(w, h) / 2 : Math.min(number(part.corner, 0), Math.min(w, h) / 2);
+          lines.push(`  roundRect(ctx, 0, 0, ${w}, ${h}, ${round(radius, 2)});`, "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "triangle") {
+          lines.push("  ctx.beginPath();", `  ctx.moveTo(${round(w / 2, 2)}, 0);`, `  ctx.lineTo(${w}, ${h});`, `  ctx.lineTo(0, ${h});`, "  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "diamond") {
+          lines.push("  ctx.beginPath();", `  ctx.moveTo(${round(w / 2, 2)}, 0);`, `  ctx.lineTo(${w}, ${round(h / 2, 2)});`, `  ctx.lineTo(${round(w / 2, 2)}, ${h});`, `  ctx.lineTo(0, ${round(h / 2, 2)});`, "  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "star") {
+          lines.push("  ctx.beginPath();");
+          for (let i = 0; i < 10; i++) {
+            const r = (i % 2 === 0 ? 0.5 : 0.23) * Math.min(w, h);
+            const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+            const px = round(w / 2 + Math.cos(a) * r, 2);
+            const py = round(h / 2 + Math.sin(a) * r, 2);
+            lines.push(`  ctx.${i === 0 ? "moveTo" : "lineTo"}(${px}, ${py});`);
+          }
+          lines.push("  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "polygon") {
+          lines.push("  ctx.beginPath();");
+          for (let i = 0; i < (part.sides || 6); i++) {
+            const a = -Math.PI / 2 + i / (part.sides || 6) * Math.PI * 2;
+            const px = round(w / 2 + Math.cos(a) * w / 2, 2);
+            const py = round(h / 2 + Math.sin(a) * h / 2, 2);
+            lines.push(`  ctx.${i === 0 ? "moveTo" : "lineTo"}(${px}, ${py});`);
+          }
+          lines.push("  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "line") {
+          lines.push("  ctx.lineCap = \"round\";", "  ctx.beginPath();", `  ctx.moveTo(0, ${round(h / 2, 2)});`, `  ctx.lineTo(${w}, ${round(h / 2, 2)});`, "  ctx.stroke();");
+        } else if (part.type === "wing") {
+          lines.push("  ctx.beginPath();", `  ctx.moveTo(${round(w * 0.06, 2)}, ${round(h * 0.56, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.24, 2)}, ${round(h * 0.08, 2)}, ${round(w * 0.76, 2)}, ${round(-h * 0.06, 2)}, ${round(w * 0.95, 2)}, ${round(h * 0.38, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.7, 2)}, ${round(h * 0.98, 2)}, ${round(w * 0.28, 2)}, ${round(h * 0.92, 2)}, ${round(w * 0.06, 2)}, ${round(h * 0.56, 2)});`, "  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "leaf") {
+          lines.push("  ctx.beginPath();", `  ctx.moveTo(${round(w * 0.04, 2)}, ${round(h * 0.68, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.2, 2)}, ${round(h * 0.1, 2)}, ${round(w * 0.74, 2)}, ${round(-h * 0.04, 2)}, ${round(w * 0.96, 2)}, ${round(h * 0.22, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.82, 2)}, ${round(h * 0.84, 2)}, ${round(w * 0.24, 2)}, ${round(h * 0.98, 2)}, ${round(w * 0.04, 2)}, ${round(h * 0.68, 2)});`, "  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "drop") {
+          lines.push("  ctx.beginPath();", `  ctx.moveTo(${round(w * 0.5, 2)}, 0);`, `  ctx.bezierCurveTo(${round(w * 0.84, 2)}, ${round(h * 0.28, 2)}, ${round(w * 0.92, 2)}, ${round(h * 0.58, 2)}, ${round(w * 0.72, 2)}, ${round(h * 0.84, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.55, 2)}, ${round(h * 1.06, 2)}, ${round(w * 0.18, 2)}, ${round(h * 0.98, 2)}, ${round(w * 0.12, 2)}, ${round(h * 0.66, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.08, 2)}, ${round(h * 0.4, 2)}, ${round(w * 0.22, 2)}, ${round(h * 0.22, 2)}, ${round(w * 0.5, 2)}, 0);`, "  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "egg") {
+          lines.push("  ctx.beginPath();", `  ctx.moveTo(${round(w * 0.5, 2)}, 0);`, `  ctx.bezierCurveTo(${round(w * 0.82, 2)}, 0, ${round(w * 0.98, 2)}, ${round(h * 0.34, 2)}, ${round(w * 0.9, 2)}, ${round(h * 0.66, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.8, 2)}, ${round(h * 1.02, 2)}, ${round(w * 0.2, 2)}, ${round(h * 1.02, 2)}, ${round(w * 0.1, 2)}, ${round(h * 0.66, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.02, 2)}, ${round(h * 0.34, 2)}, ${round(w * 0.18, 2)}, 0, ${round(w * 0.5, 2)}, 0);`, "  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        } else if (part.type === "crescent") {
+          lines.push("  ctx.beginPath();", `  ctx.moveTo(${round(w * 0.78, 2)}, ${round(h * 0.06, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.35, 2)}, ${round(h * 0.12, 2)}, ${round(w * 0.12, 2)}, ${round(h * 0.42, 2)}, ${round(w * 0.18, 2)}, ${round(h * 0.72, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.25, 2)}, ${round(h * 1.02, 2)}, ${round(w * 0.6, 2)}, ${round(h * 1.04, 2)}, ${round(w * 0.84, 2)}, ${round(h * 0.78, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.55, 2)}, ${round(h * 0.84, 2)}, ${round(w * 0.38, 2)}, ${round(h * 0.62, 2)}, ${round(w * 0.42, 2)}, ${round(h * 0.38, 2)});`, `  ctx.bezierCurveTo(${round(w * 0.45, 2)}, ${round(h * 0.18, 2)}, ${round(w * 0.58, 2)}, ${round(h * 0.08, 2)}, ${round(w * 0.78, 2)}, ${round(h * 0.06, 2)});`, "  ctx.closePath();", "  ctx.fill();", "  if (ctx.lineWidth > 0) ctx.stroke();");
+        }
+        lines.push("  ctx.restore();");
+        return lines.join("\n");
+      }
+
+      function exportCanvas() {
+        const fn = "draw" + functionName(state.name);
+        const drawParts = state.parts.map(canvasDrawPart).join("\n\n");
+        return `function ${fn}(ctx, x = 0, y = 0, scale = 1, rotation = 0) {\n  function roundRect(ctx, x, y, w, h, r) {\n    const rr = Math.min(r, w / 2, h / 2);\n    ctx.beginPath();\n    ctx.moveTo(x + rr, y);\n    ctx.lineTo(x + w - rr, y);\n    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);\n    ctx.lineTo(x + w, y + h - rr);\n    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);\n    ctx.lineTo(x + rr, y + h);\n    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);\n    ctx.lineTo(x, y + rr);\n    ctx.quadraticCurveTo(x, y, x + rr, y);\n    ctx.closePath();\n  }\n\n  ctx.save();\n  ctx.translate(x, y);\n  ctx.rotate(rotation);\n  ctx.scale(scale, scale);\n${drawParts}\n  ctx.restore();\n}`;
+      }
+
+      function currentCode() {
+        if (state.exportMode === "dom") return ui.domCode.value;
+        if (state.exportMode === "canvas") return ui.canvasCode.value;
+        return ui.svgCode.value;
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Codigo copiado.");
+        } catch (error) {
+          const textarea = state.exportMode === "dom" ? ui.domCode : state.exportMode === "canvas" ? ui.canvasCode : ui.svgCode;
+          textarea.focus();
+          textarea.select();
+          document.execCommand("copy");
+          setStatus("Codigo selecionado para copiar.");
+        }
+      }
+
+      function saveProject() {
+        localStorage.setItem("asset-lab-project", JSON.stringify(projectJson()));
+        state.dirty = false;
+        setStatus("Projeto salvo neste navegador.");
+        render();
+      }
+
+      function projectJson() {
+        return {
+          version: 1,
+          name: state.name,
+          viewW: state.viewW,
+          viewH: state.viewH,
+          bg: state.bg,
+          parts: state.parts
+        };
+      }
+
+      function loadProject(data) {
+        state.name = data.name || "asset";
+        state.viewW = Math.max(64, number(data.viewW, 360));
+        state.viewH = Math.max(64, number(data.viewH, 260));
+        state.bg = data.bg || "checker";
+        state.parts = Array.isArray(data.parts) ? data.parts.map(part => ({ ...part, id: part.id || uid() })) : [];
+        state.selectedId = state.parts[0]?.id || null;
+        ui.assetNameInput.value = state.name;
+        ui.viewWInput.value = state.viewW;
+        ui.viewHInput.value = state.viewH;
+        ui.bgSelect.value = state.bg;
+        state.dirty = false;
+        render();
+      }
+
+      function startBlankProject(dirty = false) {
+        state.name = "novo-asset";
+        state.viewW = 360;
+        state.viewH = 260;
+        state.bg = "checker";
+        state.parts = [];
+        state.selectedId = null;
+        state.zoom = 1;
+        ui.assetNameInput.value = state.name;
+        ui.viewWInput.value = state.viewW;
+        ui.viewHInput.value = state.viewH;
+        ui.bgSelect.value = state.bg;
+        state.dirty = dirty;
+        setStatus("Novo asset em branco.");
+        render();
+      }
+
+      function loadSavedProject() {
+        const saved = localStorage.getItem("asset-lab-project");
+        if (!saved) {
+          setStatus("Nao ha projeto salvo neste navegador.");
+          return;
+        }
+        try {
+          loadProject(JSON.parse(saved));
+          setStatus("Projeto salvo carregado.");
+        } catch (error) {
+          startBlankProject(false);
+          setStatus("Nao consegui ler o projeto salvo.");
+        }
+      }
+
+      document.querySelectorAll("[data-add]").forEach(button => {
+        button.addEventListener("click", () => addPart(button.dataset.add));
+      });
+
+      document.querySelectorAll("[data-anatomy-tab]").forEach(button => {
+        button.addEventListener("click", () => {
+          const group = button.dataset.anatomyTab;
+          document.querySelectorAll("[data-anatomy-tab]").forEach(tab => tab.classList.toggle("isActive", tab === button));
+          document.querySelectorAll("[data-anatomy-panel]").forEach(panel => panel.classList.toggle("isActive", panel.dataset.anatomyPanel === group));
+        });
+      });
+
+      document.querySelectorAll("[data-anatomy]").forEach(button => {
+        button.addEventListener("click", () => addAnatomy(button.dataset.anatomy));
+      });
+
+      document.querySelectorAll("[data-export]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.exportMode = button.dataset.export;
+          document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("isActive", tab === button));
+          document.querySelectorAll(".exportBlock").forEach(block => block.classList.remove("isActive"));
+          document.getElementById(`export${state.exportMode.charAt(0).toUpperCase() + state.exportMode.slice(1)}Block`).classList.add("isActive");
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-copy]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.exportMode = button.dataset.copy;
+          copyText(currentCode());
+        });
+      });
+
+      ui.layerList.addEventListener("click", event => {
+        const button = event.target.closest("[data-layer]");
+        if (button) selectPart(button.dataset.layer);
+      });
+
+      [
+        [ui.partNameInput, "name", value => value],
+        [ui.xInput, "x", number],
+        [ui.yInput, "y", number],
+        [ui.wInput, "w", value => Math.max(1, number(value, 1))],
+        [ui.hInput, "h", value => Math.max(1, number(value, 1))],
+        [ui.rotInput, "rotation", number],
+        [ui.rotNumberInput, "rotation", number],
+        [ui.opacityInput, "opacity", value => Math.max(0, Math.min(1, number(value, 1)))],
+        [ui.fillInput, "fill", value => value],
+        [ui.strokeInput, "stroke", value => value],
+        [ui.strokeWidthInput, "strokeWidth", value => Math.max(0, number(value, 0))],
+        [ui.cornerInput, "corner", value => Math.max(0, number(value, 0))]
+      ].forEach(([input, key, mapper]) => {
+        input.addEventListener("input", () => {
+          const part = selectedPart();
+          if (!part) return;
+          updatePart(part.id, { [key]: mapper(input.value) });
+        });
+      });
+
+      [ui.assetNameInput, ui.viewWInput, ui.viewHInput, ui.bgSelect].forEach(input => {
+        input.addEventListener("input", setAssetSize);
+      });
+
+      svg.addEventListener("pointerdown", pointerDown);
+      svg.addEventListener("pointermove", pointerMove);
+      svg.addEventListener("pointerup", pointerUp);
+      svg.addEventListener("pointercancel", pointerUp);
+
+      document.getElementById("deleteBtn").addEventListener("click", deleteSelected);
+      document.getElementById("duplicateBtn").addEventListener("click", duplicateSelected);
+      document.getElementById("moveUpBtn").addEventListener("click", () => moveLayer(1));
+      document.getElementById("moveDownBtn").addEventListener("click", () => moveLayer(-1));
+      document.getElementById("alignHBtn").addEventListener("click", () => centerSelected("x"));
+      document.getElementById("alignVBtn").addEventListener("click", () => centerSelected("y"));
+      document.getElementById("rotateLeftBtn").addEventListener("click", () => rotateSelected(-15));
+      document.getElementById("rotateRightBtn").addEventListener("click", () => rotateSelected(15));
+      document.getElementById("snapBtn").addEventListener("click", () => snapSelected(5));
+      document.getElementById("fitViewBtn").addEventListener("click", () => fitViewToContent(18));
+      document.getElementById("copyCurrentBtn").addEventListener("click", () => copyText(currentCode()));
+      document.getElementById("saveBtn").addEventListener("click", saveProject);
+      document.getElementById("loadSavedBtn").addEventListener("click", loadSavedProject);
+      document.getElementById("loadTemplateBtn").addEventListener("click", () => loadTemplate());
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        startBlankProject(true);
+      });
+      document.getElementById("zoomInBtn").addEventListener("click", () => {
+        state.zoom = Math.min(1.5, state.zoom + 0.1);
+        render();
+      });
+      document.getElementById("zoomOutBtn").addEventListener("click", () => {
+        state.zoom = Math.max(0.65, state.zoom - 0.1);
+        render();
+      });
+      document.getElementById("centerBtn").addEventListener("click", () => {
+        stageArea.scrollTo({
+          left: (stageArea.scrollWidth - stageArea.clientWidth) / 2,
+          top: (stageArea.scrollHeight - stageArea.clientHeight) / 2,
+          behavior: "smooth"
+        });
+      });
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        ui.jsonCode.value = JSON.stringify(projectJson(), null, 2);
+        setStatus("JSON gerado.");
+      });
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        try {
+          loadProject(JSON.parse(ui.jsonCode.value));
+          setStatus("JSON importado.");
+        } catch (error) {
+          setStatus("JSON invalido.");
+        }
+      });
+
+      window.addEventListener("keydown", event => {
+        const target = event.target;
+        const isTyping = target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+        if (isTyping) return;
+        const part = selectedPart();
+        if (event.key === "Delete" || event.key === "Backspace") {
+          event.preventDefault();
+          deleteSelected();
+        }
+        if (event.ctrlKey && event.key.toLowerCase() === "d") {
+          event.preventDefault();
+          duplicateSelected();
+        }
+        if (!part) return;
+        const step = event.shiftKey ? 10 : 2;
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          updatePart(part.id, { x: part.x - step });
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          updatePart(part.id, { x: part.x + step });
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          updatePart(part.id, { y: part.y - step });
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          updatePart(part.id, { y: part.y + step });
+        }
+      });
+
+      populateTemplateSelect();
+      startBlankProject(false);
+    })();
+  </script>
+</body>
+</html>

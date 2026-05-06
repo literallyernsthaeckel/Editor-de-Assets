@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#223a34">
-      <title>Laboratório de Assets Geométricos</title>
+      <title>Game Engine HTML Educacional</title>
   <style>
     :root {
       color-scheme: light;
@@ -104,6 +104,10 @@
       gap: 8px;
       flex-wrap: wrap;
       justify-content: end;
+    }
+
+    .topActions .btn {
+      min-height: 34px;
     }
 
     .layout {
@@ -235,6 +239,264 @@
       gap: 1px;
       border-top: 1px solid var(--line);
       background: var(--line);
+    }
+
+    .enginePanel {
+      width: min(100%, 1680px);
+      margin: 0 auto;
+      padding: 0 14px 18px;
+    }
+
+    .engineHeader {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 10px 30px rgba(31, 41, 35, 0.1);
+    }
+
+    .engineHeader h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .engineHeader p {
+      margin: 4px 0 0;
+      max-width: 74ch;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .engineGrid {
+      display: grid;
+      grid-template-columns: 300px minmax(520px, 1fr) 380px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .engineCard,
+    .engineStage {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 10px 30px rgba(31, 41, 35, 0.1);
+    }
+
+    .engineCardHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    .engineCardHeader h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      letter-spacing: 0;
+    }
+
+    .engineCardBody {
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .assetLibrary,
+    .entityList {
+      display: grid;
+      gap: 7px;
+      max-height: 240px;
+      overflow: auto;
+    }
+
+    .assetItem,
+    .entityItem {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      min-height: 38px;
+      padding: 7px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      text-align: left;
+    }
+
+    .assetItem {
+      align-items: start;
+    }
+
+    .assetItem.isActive,
+    .entityItem.isActive {
+      border-color: var(--teal);
+      background: #e8f4f1;
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    .entityItem.isMulti {
+      border-color: var(--gold);
+      background: #fff8e6;
+      box-shadow: 0 0 0 3px rgba(211, 155, 44, 0.18);
+    }
+
+    .assetItem b,
+    .entityItem b {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
+
+    .assetItem span,
+    .entityItem span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .sceneToolbar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #f9faf5;
+    }
+
+    .sceneCanvasWrap {
+      min-height: 520px;
+      overflow: auto;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        linear-gradient(90deg, rgba(23, 33, 29, 0.06) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(23, 33, 29, 0.06) 1px, transparent 1px),
+        #e1e8e0;
+      background-size: 32px 32px;
+    }
+
+    #sceneCanvas {
+      width: min(100%, 920px);
+      max-width: none;
+      height: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #143642;
+      box-shadow: 0 18px 48px rgba(24, 36, 30, 0.18);
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #sceneCanvas.isDragging {
+      cursor: grabbing;
+    }
+
+    .manualOverlay {
+      position: fixed;
+      z-index: 60;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(12, 21, 18, 0.54);
+      backdrop-filter: blur(6px);
+    }
+
+    .manualOverlay.isHidden {
+      display: none;
+    }
+
+    .manualDialog {
+      width: min(100%, 980px);
+      max-height: min(86dvh, 820px);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+    }
+
+    .manualHeader {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 18px;
+      color: #f8fbf5;
+      background: var(--dark);
+    }
+
+    .manualHeader h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0;
+    }
+
+    .manualHeader p {
+      margin: 4px 0 0;
+      color: #cbded5;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .manualBody {
+      overflow: auto;
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .manualGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .manualCard {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 14px;
+    }
+
+    .manualCard h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+    }
+
+    .manualCard ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .manualCard li + li {
+      margin-top: 6px;
+    }
+
+    .gameCodeBox {
+      min-height: 280px;
     }
 
     .metric {
@@ -430,6 +692,12 @@
       border-color: rgba(191, 101, 69, 0.35);
       background: #fff6f1;
       color: #8c3c25;
+    }
+
+    .btn.soft {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fbf5;
     }
 
     .iconBtn {
@@ -710,6 +978,10 @@
       .rightPanel {
         grid-column: 1 / -1;
       }
+
+      .engineGrid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 780px) {
@@ -738,6 +1010,18 @@
       .stageFooter {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      .engineHeader {
+        grid-template-columns: 1fr;
+      }
+
+      .sceneToolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .manualGrid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -745,10 +1029,11 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <h1>Laboratório de Assets Geométricos</h1>
-        <span>Construa sprites vetoriais com formas simples e exporte código pronto para jogos em HTML.</span>
+        <h1>Game Engine HTML Educacional</h1>
+        <span>Crie assets com formas geometricas, monte cenas jogaveis e exporte jogos HTML em arquivo unico.</span>
       </div>
       <div class="topActions">
+        <button class="btn soft" id="manualBtn" type="button" title="Abrir manual completo">Manual</button>
         <button class="btn primary" id="copyCurrentBtn" type="button" title="Copiar o codigo da aba de exportacao atual">Copiar codigo</button>
         <button class="btn" id="saveBtn" type="button" title="Salvar este projeto no navegador">Salvar</button>
         <button class="btn" id="loadSavedBtn" type="button" title="Carregar o ultimo projeto salvo neste navegador">Carregar salvo</button>
@@ -1068,6 +1353,303 @@
         </div>
       </aside>
     </main>
+
+    <section class="enginePanel" id="enginePanel">
+      <div class="engineHeader">
+        <div>
+          <h2>Engine de jogos HTML</h2>
+          <p>Desenhe assets no construtor, envie para a biblioteca, monte a cena e exporte um jogo HTML com controles, HUD e comportamentos basicos.</p>
+        </div>
+        <div class="toolGroup">
+          <button class="btn" id="starterGameBtn" type="button">Criar jogo educativo base</button>
+          <button class="btn primary" id="saveAssetToLibraryBtn" type="button">Enviar asset para biblioteca</button>
+          <button class="btn" id="exportGameBtn" type="button">Gerar jogo HTML</button>
+        </div>
+      </div>
+
+      <div class="engineGrid">
+        <aside class="engineCard">
+          <div class="engineCardHeader">
+            <h3>Biblioteca</h3>
+            <span class="pill" id="assetLibraryCount">0 assets</span>
+          </div>
+          <div class="engineCardBody">
+            <div class="assetLibrary" id="assetLibrary"></div>
+            <div class="field">
+              <label for="assetSelect">Asset para inserir</label>
+              <select id="assetSelect"></select>
+            </div>
+            <button class="btn primary" id="addEntityBtn" type="button">Adicionar na cena</button>
+          </div>
+
+          <div class="engineCardHeader">
+            <h3>Entidades</h3>
+            <button class="btn warning" id="clearSceneBtn" type="button">Limpar cena</button>
+          </div>
+          <div class="engineCardBody">
+            <div class="entityList" id="entityList"></div>
+          </div>
+        </aside>
+
+        <section class="engineStage">
+          <div class="sceneToolbar">
+            <div class="toolGroup">
+              <span class="pill">Cena jogavel</span>
+              <span class="pill" id="sceneSizeLabel">1600 x 1000</span>
+              <span class="pill" id="sceneSelectionCount">0 selecionados</span>
+            </div>
+            <div class="statusText" id="engineStatusText">Monte a cena arrastando entidades no quadro.</div>
+            <div class="toolGroup">
+              <button class="btn" id="centerSceneBtn" type="button">Centralizar jogador</button>
+            </div>
+          </div>
+          <div class="sceneCanvasWrap">
+            <canvas id="sceneCanvas" width="1600" height="1000" aria-label="Editor visual de cena"></canvas>
+          </div>
+        </section>
+
+        <aside class="engineCard">
+          <div class="engineCardHeader">
+            <h3>Jogo</h3>
+            <span class="pill">HTML unico</span>
+          </div>
+          <div class="engineCardBody">
+            <section class="section">
+              <h3 class="sectionTitle">Cena</h3>
+              <div class="fieldGrid">
+                <div class="wideField">
+                  <label for="sceneTitleInput">Titulo</label>
+                  <input id="sceneTitleInput" type="text" value="Jogo de Ecologia">
+                </div>
+                <div class="wideField">
+                  <label for="sceneObjectiveInput">Objetivo</label>
+                  <input id="sceneObjectiveInput" type="text" value="Colete recursos e evite ameacas.">
+                </div>
+                <div class="field">
+                  <label for="sceneWInput">Largura</label>
+                  <input id="sceneWInput" type="number" min="640" max="5000" value="1600">
+                </div>
+                <div class="field">
+                  <label for="sceneHInput">Altura</label>
+                  <input id="sceneHInput" type="number" min="480" max="5000" value="1000">
+                </div>
+                <div class="field">
+                  <label for="sceneBgInput">Cor de fundo</label>
+                  <input id="sceneBgInput" type="color" value="#143642">
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <h3 class="sectionTitle">Experiencia educativa</h3>
+              <div class="fieldGrid">
+                <div class="field">
+                  <label for="statNameInput">Medidor</label>
+                  <input id="statNameInput" type="text" value="Biomassa">
+                </div>
+                <div class="field">
+                  <label for="targetScoreInput">Meta</label>
+                  <input id="targetScoreInput" type="number" min="1" max="999" value="30">
+                </div>
+                <div class="wideField">
+                  <label for="startTextInput">Texto inicial</label>
+                  <input id="startTextInput" type="text" value="Explore o ambiente, transforme recursos em biomassa e descubra conceitos ecologicos.">
+                </div>
+                <div class="wideField">
+                  <label for="winTextInput">Texto final</label>
+                  <input id="winTextInput" type="text" value="Objetivo concluido: a energia acumulada agora segue para outra etapa do ecossistema.">
+                </div>
+                <div class="field">
+                  <label for="action1Input">Acao 1</label>
+                  <input id="action1Input" type="text" value="Coletar">
+                </div>
+                <div class="field">
+                  <label for="action2Input">Acao 2</label>
+                  <input id="action2Input" type="text" value="Pulso">
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <h3 class="sectionTitle">Entidade selecionada</h3>
+              <div class="emptyState" id="emptyEntityInspector">Selecione uma entidade na cena ou na lista.</div>
+              <div class="fieldGrid hidden" id="entityInspectorFields">
+                <div class="wideField">
+                  <label for="entityNameInput">Nome</label>
+                  <input id="entityNameInput" type="text">
+                </div>
+                <div class="field">
+                  <label for="entityXInput">X</label>
+                  <input id="entityXInput" type="number">
+                </div>
+                <div class="field">
+                  <label for="entityYInput">Y</label>
+                  <input id="entityYInput" type="number">
+                </div>
+                <div class="field">
+                  <label for="entityScaleInput">Escala</label>
+                  <input id="entityScaleInput" type="number" min="0.1" max="8" step="0.05">
+                </div>
+                <div class="field">
+                  <label for="entityRotationInput">Rotacao</label>
+                  <input id="entityRotationInput" type="number" min="-360" max="360">
+                </div>
+                <div class="field">
+                  <label for="entityBehaviorSelect">Comportamento</label>
+                  <select id="entityBehaviorSelect">
+                    <option value="static">Cenario / estatico</option>
+                    <option value="player">Jogador</option>
+                    <option value="collectible">Coletavel</option>
+                    <option value="resource">Recurso por acao</option>
+                    <option value="hazard">Perigo</option>
+                    <option value="predator">Predador perseguidor</option>
+                    <option value="concept">Conceito educativo</option>
+                    <option value="goal">Final / meta</option>
+                    <option value="wander">Movimento autonomo</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="entitySpeedInput">Velocidade</label>
+                  <input id="entitySpeedInput" type="number" min="0" max="900">
+                </div>
+                <div class="field">
+                  <label for="entityValueInput">Valor</label>
+                  <input id="entityValueInput" type="number" min="0" max="999">
+                </div>
+                <div class="wideField">
+                  <label for="entityTextInput">Conceito ou feedback</label>
+                  <input id="entityTextInput" type="text" placeholder="Texto mostrado ao interagir ou encostar">
+                </div>
+                <div class="field">
+                  <label for="entityAnimationSelect">Animacao</label>
+                  <select id="entityAnimationSelect">
+                    <option value="none">Sem animacao</option>
+                    <option value="bob">Flutuar</option>
+                    <option value="swim">Nadar</option>
+                    <option value="pulse">Pulsar</option>
+                    <option value="wiggle">Balançar</option>
+                    <option value="spin">Girar</option>
+                    <option value="blink">Piscar</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="entityAnimSpeedInput">Velocidade anim.</label>
+                  <input id="entityAnimSpeedInput" type="number" min="0" max="8" step="0.1">
+                </div>
+                <div class="field">
+                  <label for="entityAnimAmountInput">Intensidade</label>
+                  <input id="entityAnimAmountInput" type="number" min="0" max="120" step="1">
+                </div>
+                <div class="toolGroup wideField">
+                  <button class="btn" id="duplicateEntityBtn" type="button">Duplicar</button>
+                  <button class="btn warning" id="deleteEntityBtn" type="button">Excluir</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <h3 class="sectionTitle">Exportar jogo</h3>
+              <div class="toolGroup">
+                <button class="btn primary" id="copyGameBtn" type="button">Copiar HTML do jogo</button>
+              </div>
+              <textarea class="jsonBox gameCodeBox" id="gameCode" spellcheck="false" placeholder="O codigo do jogo aparece aqui."></textarea>
+            </section>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="manualOverlay isHidden" id="manualOverlay" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+      <section class="manualDialog">
+        <header class="manualHeader">
+          <div>
+            <h2 id="manualTitle">Manual da Game Engine HTML</h2>
+            <p>Referencia rapida das ferramentas do construtor, da cena e da exportacao.</p>
+          </div>
+          <button class="btn soft" id="manualCloseBtn" type="button">Fechar</button>
+        </header>
+        <div class="manualBody">
+          <div class="manualGrid">
+            <article class="manualCard">
+              <h3>Fluxo principal</h3>
+              <ul>
+                <li>Crie ou carregue um asset no Construtor.</li>
+                <li>Use Enviar asset para biblioteca para guardar o sprite.</li>
+                <li>Escolha um asset da Biblioteca e use Adicionar na cena.</li>
+                <li>Configure comportamento, velocidade, escala e posicao no painel Jogo.</li>
+                <li>Use Criar jogo educativo base para gerar uma cena inicial no estilo ecologico.</li>
+                <li>Use Gerar jogo HTML ou Copiar HTML do jogo para obter um arquivo unico.</li>
+              </ul>
+            </article>
+            <article class="manualCard">
+              <h3>Construtor de assets</h3>
+              <ul>
+                <li>Formas geometricas adicionam elipses, linhas, gotas, folhas, asas, olhos e outras bases.</li>
+                <li>Pecas anatomicas inserem conjuntos prontos de zooplancton por grupo.</li>
+                <li>Modelos completos carregam sprites como Polyarthra, cladoceros, copepodos e anostracos.</li>
+                <li>Camadas controlam ordem visual, duplicacao e exclusao de partes.</li>
+                <li>O inspetor altera nome, posicao, tamanho, rotacao, opacidade, preenchimento e contorno.</li>
+              </ul>
+            </article>
+            <article class="manualCard">
+              <h3>Editor de cena</h3>
+              <ul>
+                <li>Clique em uma entidade para selecionar.</li>
+                <li>Arraste uma area vazia com o mouse pressionado para selecionar varias entidades.</li>
+                <li>Segure Shift ou Ctrl ao clicar para adicionar ou remover uma entidade da selecao.</li>
+                <li>Com varias entidades selecionadas, arraste qualquer uma delas para mover o grupo inteiro.</li>
+                <li>Use Animacao no inspetor para fazer o sprite flutuar, nadar, pulsar, girar, balancar ou piscar.</li>
+                <li>Delete apaga a selecao e Ctrl+D duplica a selecao.</li>
+              </ul>
+            </article>
+            <article class="manualCard">
+              <h3>Sprites animados</h3>
+              <ul>
+                <li>A animacao fica na entidade, entao o mesmo asset pode ter movimentos diferentes em lugares diferentes.</li>
+                <li>Flutuar move o sprite para cima e para baixo, bom para particulas e organismos aquaticos.</li>
+                <li>Nadar combina deslocamento pequeno com rotacao suave, bom para jogadores e predadores.</li>
+                <li>Pulsar altera a escala, bom para recursos, metas e sinais de atencao.</li>
+                <li>Balançar, Girar e Piscar servem para plantas, efeitos, alertas e objetos especiais.</li>
+              </ul>
+            </article>
+            <article class="manualCard">
+              <h3>Comportamentos</h3>
+              <ul>
+                <li>Jogador: controlado por teclado no jogo exportado.</li>
+                <li>Cenario / estatico: objeto visual sem interacao automatica.</li>
+                <li>Coletavel: soma pontos quando o jogador encosta.</li>
+                <li>Recurso por acao: exige o botao de acao 1 perto do jogador.</li>
+                <li>Perigo: reduz pontos e gera feedback de dano.</li>
+                <li>Predador perseguidor: detecta e persegue o jogador.</li>
+                <li>Conceito educativo: abre uma explicacao ao encostar.</li>
+                <li>Final / meta: encerra o jogo quando a meta for atingida.</li>
+                <li>Movimento autonomo: desloca a entidade automaticamente pela cena.</li>
+              </ul>
+            </article>
+            <article class="manualCard">
+              <h3>Projeto e exportacao</h3>
+              <ul>
+                <li>Salvar guarda o projeto no navegador atual.</li>
+                <li>Carregar salvo recupera o ultimo projeto salvo localmente.</li>
+                <li>Gerar JSON cria um arquivo textual com asset atual, biblioteca e cena.</li>
+                <li>Importar JSON restaura um projeto colado no campo de JSON.</li>
+                <li>A exportacao do jogo gera HTML, CSS, JavaScript e assets no mesmo codigo.</li>
+              </ul>
+            </article>
+            <article class="manualCard">
+              <h3>Atalhos</h3>
+              <ul>
+                <li>No construtor, setas movem a parte selecionada; Shift aumenta o passo.</li>
+                <li>Na cena, setas movem as entidades selecionadas; Shift aumenta o passo.</li>
+                <li>Delete ou Backspace apagam a selecao ativa.</li>
+                <li>Ctrl+D duplica a selecao ativa.</li>
+                <li>No jogo exportado, use WASD ou setas para mover o jogador.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script>
@@ -1082,6 +1664,9 @@
       const canvasFrame = document.getElementById("canvasFrame");
 
       const ui = {
+        manualBtn: document.getElementById("manualBtn"),
+        manualOverlay: document.getElementById("manualOverlay"),
+        manualCloseBtn: document.getElementById("manualCloseBtn"),
         partCount: document.getElementById("partCount"),
         layerList: document.getElementById("layerList"),
         statusText: document.getElementById("statusText"),
@@ -1113,8 +1698,53 @@
         svgCode: document.getElementById("svgCode"),
         domCode: document.getElementById("domCode"),
         canvasCode: document.getElementById("canvasCode"),
-        jsonCode: document.getElementById("jsonCode")
+        jsonCode: document.getElementById("jsonCode"),
+        saveAssetToLibraryBtn: document.getElementById("saveAssetToLibraryBtn"),
+        assetLibraryCount: document.getElementById("assetLibraryCount"),
+        assetLibrary: document.getElementById("assetLibrary"),
+        assetSelect: document.getElementById("assetSelect"),
+        addEntityBtn: document.getElementById("addEntityBtn"),
+        clearSceneBtn: document.getElementById("clearSceneBtn"),
+        entityList: document.getElementById("entityList"),
+        engineStatusText: document.getElementById("engineStatusText"),
+        sceneSizeLabel: document.getElementById("sceneSizeLabel"),
+        sceneSelectionCount: document.getElementById("sceneSelectionCount"),
+        centerSceneBtn: document.getElementById("centerSceneBtn"),
+        sceneCanvas: document.getElementById("sceneCanvas"),
+        sceneTitleInput: document.getElementById("sceneTitleInput"),
+        sceneObjectiveInput: document.getElementById("sceneObjectiveInput"),
+        sceneWInput: document.getElementById("sceneWInput"),
+        sceneHInput: document.getElementById("sceneHInput"),
+        sceneBgInput: document.getElementById("sceneBgInput"),
+        emptyEntityInspector: document.getElementById("emptyEntityInspector"),
+        entityInspectorFields: document.getElementById("entityInspectorFields"),
+        entityNameInput: document.getElementById("entityNameInput"),
+        entityXInput: document.getElementById("entityXInput"),
+        entityYInput: document.getElementById("entityYInput"),
+        entityScaleInput: document.getElementById("entityScaleInput"),
+        entityRotationInput: document.getElementById("entityRotationInput"),
+        entityBehaviorSelect: document.getElementById("entityBehaviorSelect"),
+        entitySpeedInput: document.getElementById("entitySpeedInput"),
+        entityValueInput: document.getElementById("entityValueInput"),
+        entityTextInput: document.getElementById("entityTextInput"),
+        entityAnimationSelect: document.getElementById("entityAnimationSelect"),
+        entityAnimSpeedInput: document.getElementById("entityAnimSpeedInput"),
+        entityAnimAmountInput: document.getElementById("entityAnimAmountInput"),
+        duplicateEntityBtn: document.getElementById("duplicateEntityBtn"),
+        deleteEntityBtn: document.getElementById("deleteEntityBtn"),
+        exportGameBtn: document.getElementById("exportGameBtn"),
+        copyGameBtn: document.getElementById("copyGameBtn"),
+        gameCode: document.getElementById("gameCode"),
+        starterGameBtn: document.getElementById("starterGameBtn"),
+        statNameInput: document.getElementById("statNameInput"),
+        targetScoreInput: document.getElementById("targetScoreInput"),
+        startTextInput: document.getElementById("startTextInput"),
+        winTextInput: document.getElementById("winTextInput"),
+        action1Input: document.getElementById("action1Input"),
+        action2Input: document.getElementById("action2Input")
       };
+
+      const sceneCtx = ui.sceneCanvas.getContext("2d");
 
       const state = {
         name: "novo-asset",
@@ -1125,7 +1755,28 @@
         selectedId: null,
         exportMode: "svg",
         dirty: false,
-        zoom: 1
+        zoom: 1,
+        assets: [],
+        selectedAssetId: null,
+        scene: {
+          title: "Jogo de Ecologia",
+          objective: "Colete recursos e evite ameacas.",
+          w: 1600,
+          h: 1000,
+          bg: "#143642",
+          entities: []
+        },
+        game: {
+          statName: "Biomassa",
+          targetScore: 30,
+          startText: "Explore o ambiente, transforme recursos em biomassa e descubra conceitos ecologicos.",
+          winTitle: "Objetivo concluido!",
+          winText: "Objetivo concluido: a energia acumulada agora segue para outra etapa do ecossistema.",
+          action1: "Coletar",
+          action2: "Pulso"
+        },
+        selectedEntityId: null,
+        selectedEntityIds: []
       };
 
       const typeLabels = {
@@ -1147,12 +1798,27 @@
 
       const defaultPalette = ["#5f9f6e", "#f0c967", "#70c7ba", "#bf6545", "#9d3e63", "#263d36"];
       let idSeed = 0;
+      let assetSeed = 0;
+      let entitySeed = 0;
       let pointerMode = null;
       let pointerStart = null;
+      let sceneDrag = null;
+      let sceneSelectionRect = null;
+      let scenePreviewTime = 0;
 
       function uid() {
         idSeed += 1;
         return "part-" + idSeed.toString(36);
+      }
+
+      function assetUid() {
+        assetSeed += 1;
+        return "asset-" + assetSeed.toString(36);
+      }
+
+      function entityUid() {
+        entitySeed += 1;
+        return "entity-" + entitySeed.toString(36);
       }
 
       function sanitizeName(value) {
@@ -1910,6 +2576,13 @@
         renderInspector();
         renderExports();
         renderMetrics();
+        renderEngine();
+      }
+
+      function scenePreviewLoop(now) {
+        scenePreviewTime = now;
+        drawScene();
+        requestAnimationFrame(scenePreviewLoop);
       }
 
       function renderSelection() {
@@ -1981,6 +2654,1319 @@
         ui.savedMetric.textContent = state.dirty ? "Alterado" : "Pronto";
       }
 
+      function setEngineStatus(text) {
+        ui.engineStatusText.textContent = text;
+      }
+
+      function cloneParts(parts) {
+        return parts.map(part => ({ ...part }));
+      }
+
+      function selectedAsset() {
+        return state.assets.find(asset => asset.id === state.selectedAssetId) || state.assets[0] || null;
+      }
+
+      function selectedEntity() {
+        return state.scene.entities.find(entity => entity.id === state.selectedEntityId) || null;
+      }
+
+      function selectedEntities() {
+        const selected = new Set(state.selectedEntityIds || []);
+        return state.scene.entities.filter(entity => selected.has(entity.id));
+      }
+
+      function syncPrimaryEntity() {
+        state.selectedEntityIds = (state.selectedEntityIds || []).filter(id => state.scene.entities.some(entity => entity.id === id));
+        if (!state.selectedEntityIds.length) {
+          state.selectedEntityId = null;
+          return;
+        }
+        if (!state.selectedEntityIds.includes(state.selectedEntityId)) {
+          state.selectedEntityId = state.selectedEntityIds[state.selectedEntityIds.length - 1];
+        }
+      }
+
+      function setEntitySelection(ids, primaryId = null) {
+        const valid = [];
+        ids.forEach(id => {
+          if (!valid.includes(id) && state.scene.entities.some(entity => entity.id === id)) valid.push(id);
+        });
+        state.selectedEntityIds = valid;
+        state.selectedEntityId = primaryId && valid.includes(primaryId) ? primaryId : valid[valid.length - 1] || null;
+        state.selectedId = null;
+      }
+
+      function toggleEntitySelection(id) {
+        const ids = [...state.selectedEntityIds];
+        const index = ids.indexOf(id);
+        if (index >= 0) ids.splice(index, 1);
+        else ids.push(id);
+        setEntitySelection(ids, index >= 0 ? ids[ids.length - 1] : id);
+      }
+
+      function assetForEntity(entity) {
+        return state.assets.find(asset => asset.id === entity.assetId) || null;
+      }
+
+      function assetSvgMarkup(asset) {
+        const shapes = asset.parts.map(part => shapeSvg(part, false)).join("");
+        return `<svg viewBox="0 0 ${asset.viewW} ${asset.viewH}" xmlns="http://www.w3.org/2000/svg">${shapes}</svg>`;
+      }
+
+      function saveCurrentAssetToLibrary() {
+        if (!state.parts.length) {
+          setEngineStatus("Crie pelo menos uma parte antes de enviar para a biblioteca.");
+          return;
+        }
+        const asset = {
+          id: assetUid(),
+          name: sanitizeName(state.name || "asset"),
+          label: state.name || "Asset",
+          viewW: state.viewW,
+          viewH: state.viewH,
+          bg: state.bg,
+          parts: cloneParts(state.parts)
+        };
+        state.assets.push(asset);
+        state.selectedAssetId = asset.id;
+        state.dirty = true;
+        setEngineStatus(`${asset.label} entrou na biblioteca.`);
+        render();
+      }
+
+      function renderEngine() {
+        if (state.assets.length && !state.assets.some(asset => asset.id === state.selectedAssetId)) {
+          state.selectedAssetId = state.assets[0].id;
+        }
+        if (state.selectedEntityId && !state.scene.entities.some(entity => entity.id === state.selectedEntityId)) {
+          state.selectedEntityId = null;
+        }
+        syncPrimaryEntity();
+        ui.assetLibraryCount.textContent = `${state.assets.length} ${state.assets.length === 1 ? "asset" : "assets"}`;
+        const selectedCount = state.selectedEntityIds.length;
+        ui.sceneSelectionCount.textContent = `${selectedCount} ${selectedCount === 1 ? "selecionado" : "selecionados"}`;
+        renderAssetLibrary();
+        renderEntityList();
+        renderSceneSettings();
+        renderGameSettings();
+        renderEntityInspector();
+        drawScene();
+        const code = exportGame();
+        if (document.activeElement !== ui.gameCode) ui.gameCode.value = code;
+      }
+
+      function renderAssetLibrary() {
+        if (!state.assets.length) {
+          ui.assetLibrary.innerHTML = `<div class="emptyState">A biblioteca esta vazia. Envie o asset atual para comecar.</div>`;
+          ui.assetSelect.innerHTML = `<option value="">Nenhum asset salvo</option>`;
+          return;
+        }
+        ui.assetLibrary.innerHTML = state.assets.map(asset => `
+          <button class="assetItem ${asset.id === state.selectedAssetId ? "isActive" : ""}" type="button" data-asset="${asset.id}">
+            <span>
+              <b>${escapeHtml(asset.label)}</b>
+              <span>${asset.viewW} x ${asset.viewH} - ${asset.parts.length} partes</span>
+            </span>
+            <span class="pill">usar</span>
+          </button>
+        `).join("");
+        ui.assetSelect.innerHTML = state.assets.map(asset => `<option value="${asset.id}">${escapeHtml(asset.label)}</option>`).join("");
+        ui.assetSelect.value = state.selectedAssetId || state.assets[0].id;
+      }
+
+      function renderEntityList() {
+        if (!state.scene.entities.length) {
+          ui.entityList.innerHTML = `<div class="emptyState">A cena ainda nao tem entidades.</div>`;
+          return;
+        }
+        ui.entityList.innerHTML = state.scene.entities.map(entity => {
+          const asset = assetForEntity(entity);
+          const isSelected = state.selectedEntityIds.includes(entity.id);
+          const isPrimary = entity.id === state.selectedEntityId;
+          return `
+            <button class="entityItem ${isPrimary ? "isActive" : isSelected ? "isMulti" : ""}" type="button" data-entity="${entity.id}">
+              <span>
+                <b>${escapeHtml(entity.name)}</b>
+                <span>${behaviorLabel(entity.behavior)} - ${animationLabel(entity.animation)} - ${asset ? escapeHtml(asset.label) : "asset removido"}</span>
+              </span>
+              <span class="pill">${round(entity.x, 0)}, ${round(entity.y, 0)}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function behaviorLabel(value) {
+        return {
+          static: "Cenario",
+          player: "Jogador",
+          collectible: "Coletavel",
+          resource: "Recurso por acao",
+          hazard: "Perigo",
+          predator: "Predador",
+          concept: "Conceito",
+          goal: "Final",
+          wander: "Autonomo"
+        }[value] || value;
+      }
+
+      function animationLabel(value) {
+        return {
+          none: "Sem animacao",
+          bob: "Flutuar",
+          swim: "Nadar",
+          pulse: "Pulsar",
+          wiggle: "Balancar",
+          spin: "Girar",
+          blink: "Piscar"
+        }[value || "none"] || value;
+      }
+
+      function renderSceneSettings() {
+        ui.sceneSizeLabel.textContent = `${state.scene.w} x ${state.scene.h}`;
+        setInputValue(ui.sceneTitleInput, state.scene.title);
+        setInputValue(ui.sceneObjectiveInput, state.scene.objective);
+        setInputValue(ui.sceneWInput, state.scene.w);
+        setInputValue(ui.sceneHInput, state.scene.h);
+        setInputValue(ui.sceneBgInput, state.scene.bg);
+      }
+
+      function renderGameSettings() {
+        setInputValue(ui.statNameInput, state.game.statName);
+        setInputValue(ui.targetScoreInput, state.game.targetScore);
+        setInputValue(ui.startTextInput, state.game.startText);
+        setInputValue(ui.winTextInput, state.game.winText);
+        setInputValue(ui.action1Input, state.game.action1);
+        setInputValue(ui.action2Input, state.game.action2);
+      }
+
+      function renderEntityInspector() {
+        const selected = selectedEntities();
+        if (selected.length > 1) {
+          ui.emptyEntityInspector.classList.remove("hidden");
+          ui.entityInspectorFields.classList.add("hidden");
+          ui.emptyEntityInspector.textContent = `${selected.length} entidades selecionadas. Arraste uma delas para mover o grupo ou use Delete/Ctrl+D.`;
+          return;
+        }
+        const entity = selectedEntity();
+        ui.emptyEntityInspector.classList.toggle("hidden", Boolean(entity));
+        ui.entityInspectorFields.classList.toggle("hidden", !entity);
+        ui.emptyEntityInspector.textContent = "Selecione uma entidade na cena ou na lista.";
+        if (!entity) return;
+        setInputValue(ui.entityNameInput, entity.name);
+        setInputValue(ui.entityXInput, round(entity.x, 1));
+        setInputValue(ui.entityYInput, round(entity.y, 1));
+        setInputValue(ui.entityScaleInput, round(entity.scale, 2));
+        setInputValue(ui.entityRotationInput, round(entity.rotation, 1));
+        setInputValue(ui.entityBehaviorSelect, entity.behavior);
+        setInputValue(ui.entitySpeedInput, round(entity.speed, 0));
+        setInputValue(ui.entityValueInput, round(entity.value, 0));
+        setInputValue(ui.entityTextInput, entity.text || "");
+        setInputValue(ui.entityAnimationSelect, entity.animation || "none");
+        setInputValue(ui.entityAnimSpeedInput, round(entity.animSpeed ?? 1, 1));
+        setInputValue(ui.entityAnimAmountInput, round(entity.animAmount ?? 10, 0));
+      }
+
+      function markSceneDirty(message) {
+        state.dirty = true;
+        if (message) setEngineStatus(message);
+        render();
+      }
+
+      function addEntityFromAsset() {
+        const asset = state.assets.find(item => item.id === ui.assetSelect.value) || selectedAsset();
+        if (!asset) {
+          setEngineStatus("Salve um asset na biblioteca antes de adicionar entidades.");
+          return;
+        }
+        const hasPlayer = state.scene.entities.some(entity => entity.behavior === "player");
+        const entity = {
+          id: entityUid(),
+          assetId: asset.id,
+          name: asset.label,
+          x: state.scene.w / 2,
+          y: state.scene.h / 2,
+          scale: 1,
+          rotation: 0,
+          behavior: hasPlayer ? "static" : "player",
+          speed: hasPlayer ? 80 : 240,
+          value: 1,
+          text: "",
+          animation: hasPlayer ? "bob" : "none",
+          animSpeed: 1,
+          animAmount: 10
+        };
+        state.scene.entities.push(entity);
+        setEntitySelection([entity.id], entity.id);
+        markSceneDirty(hasPlayer ? "Entidade adicionada na cena." : "Primeira entidade adicionada como jogador.");
+      }
+
+      function selectEntity(id) {
+        setEntitySelection([id], id);
+        render();
+      }
+
+      function updateEntity(id, patch) {
+        const entity = state.scene.entities.find(item => item.id === id);
+        if (!entity) return;
+        Object.assign(entity, patch);
+        entity.x = number(entity.x, state.scene.w / 2);
+        entity.y = number(entity.y, state.scene.h / 2);
+        entity.scale = Math.max(0.05, number(entity.scale, 1));
+        entity.rotation = number(entity.rotation, 0);
+        entity.speed = Math.max(0, number(entity.speed, 0));
+        entity.value = Math.max(0, number(entity.value, 0));
+        entity.animation = entity.animation || "none";
+        entity.animSpeed = Math.max(0, number(entity.animSpeed, 1));
+        entity.animAmount = Math.max(0, number(entity.animAmount, 10));
+        markSceneDirty();
+      }
+
+      function duplicateSelectedEntity() {
+        const selected = selectedEntities();
+        if (!selected.length) return;
+        const copies = selected.map(entity => ({ ...entity, id: entityUid(), name: entity.name + " copia", x: entity.x + 48, y: entity.y + 36 }));
+        state.scene.entities.push(...copies);
+        setEntitySelection(copies.map(entity => entity.id), copies[copies.length - 1].id);
+        markSceneDirty(copies.length === 1 ? "Entidade duplicada." : `${copies.length} entidades duplicadas.`);
+      }
+
+      function deleteSelectedEntity() {
+        const selected = selectedEntities();
+        if (!selected.length) return;
+        const ids = new Set(selected.map(entity => entity.id));
+        state.scene.entities = state.scene.entities.filter(item => !ids.has(item.id));
+        setEntitySelection([]);
+        markSceneDirty(selected.length === 1 ? "Entidade excluida da cena." : `${selected.length} entidades excluidas da cena.`);
+      }
+
+      function clearScene() {
+        state.scene.entities = [];
+        setEntitySelection([]);
+        markSceneDirty("Cena limpa.");
+      }
+
+      function syncSceneSettings() {
+        state.scene.title = ui.sceneTitleInput.value || "Jogo HTML";
+        state.scene.objective = ui.sceneObjectiveInput.value || "Explore a cena.";
+        state.scene.w = Math.max(640, number(ui.sceneWInput.value, 1600));
+        state.scene.h = Math.max(480, number(ui.sceneHInput.value, 1000));
+        state.scene.bg = ui.sceneBgInput.value || "#143642";
+        state.scene.entities.forEach(entity => {
+          entity.x = Math.max(0, Math.min(state.scene.w, entity.x));
+          entity.y = Math.max(0, Math.min(state.scene.h, entity.y));
+        });
+        ui.sceneCanvas.width = state.scene.w;
+        ui.sceneCanvas.height = state.scene.h;
+        markSceneDirty();
+      }
+
+      function syncGameSettings() {
+        state.game.statName = ui.statNameInput.value || "Pontos";
+        state.game.targetScore = Math.max(1, number(ui.targetScoreInput.value, 30));
+        state.game.startText = ui.startTextInput.value || "Explore a cena e cumpra o objetivo.";
+        state.game.winText = ui.winTextInput.value || "Objetivo concluido.";
+        state.game.action1 = ui.action1Input.value || "Acao";
+        state.game.action2 = ui.action2Input.value || "Pulso";
+        markSceneDirty();
+      }
+
+      function centerSceneOnPlayer() {
+        const entity = state.scene.entities.find(item => item.behavior === "player") || selectedEntity();
+        if (!entity) {
+          setEngineStatus("Adicione uma entidade para centralizar.");
+          return;
+        }
+        entity.x = state.scene.w / 2;
+        entity.y = state.scene.h / 2;
+        setEntitySelection([entity.id], entity.id);
+        markSceneDirty("Entidade posicionada no centro da cena.");
+      }
+
+      function makeEngineAsset(label, name, viewW, viewH, parts) {
+        return {
+          id: assetUid(),
+          name,
+          label,
+          viewW,
+          viewH,
+          bg: "transparent",
+          parts
+        };
+      }
+
+      function buildEngineTadpole() {
+        return [
+          tplPart("wing", "cauda flexivel", 8, 41, 92, 30, { fill: "#f5e08a", stroke: "#d4b957", strokeWidth: 1, opacity: 0.78 }),
+          tplPart("ellipse", "corpo", 70, 26, 74, 62, { fill: "#f0cc62", stroke: "#f8e59a", strokeWidth: 2, opacity: 0.98 }),
+          tplPart("ellipse", "brilho dorsal", 90, 37, 30, 15, { fill: "#fff6c7", stroke: "#fff6c7", strokeWidth: 0, opacity: 0.32 }),
+          tplPart("eye", "olho superior", 119, 40, 13, 13, { fill: "#fff8d8", stroke: "#17211d", strokeWidth: 1 }),
+          tplPart("eye", "olho inferior", 119, 61, 13, 13, { fill: "#fff8d8", stroke: "#17211d", strokeWidth: 1 })
+        ];
+      }
+
+      function buildEngineBiofilm() {
+        return [
+          tplPart("leaf", "mancha verde", 10, 15, 92, 55, { fill: "#70d05f", stroke: "#b8f39b", strokeWidth: 1, opacity: 0.72 }),
+          tplPart("ellipse", "microalga 1", 34, 29, 10, 8, { fill: "#e9ff70", stroke: "#e9ff70", strokeWidth: 0, opacity: 0.82 }),
+          tplPart("ellipse", "microalga 2", 56, 42, 8, 7, { fill: "#a7e57a", stroke: "#a7e57a", strokeWidth: 0, opacity: 0.82 }),
+          tplPart("ellipse", "microalga 3", 76, 31, 7, 6, { fill: "#d5cf5f", stroke: "#d5cf5f", strokeWidth: 0, opacity: 0.82 })
+        ];
+      }
+
+      function buildEngineParticle() {
+        return [
+          tplPart("ellipse", "particula organica", 12, 12, 24, 24, { fill: "#e9ff70", stroke: "#fff8c8", strokeWidth: 1.2, opacity: 0.9 }),
+          tplPart("ellipse", "nucleo", 20, 18, 7, 7, { fill: "#b8834e", stroke: "#b8834e", strokeWidth: 0, opacity: 0.55 })
+        ];
+      }
+
+      function buildEnginePredator() {
+        return [
+          tplPart("triangle", "cauda", 4, 26, 44, 42, { rotation: -90, fill: "#ef476f", stroke: "#7b1e38", strokeWidth: 1 }),
+          tplPart("ellipse", "corpo do predador", 35, 20, 92, 54, { fill: "#8b2b45", stroke: "#ffdce5", strokeWidth: 1.4, opacity: 0.95 }),
+          tplPart("eye", "olho superior", 101, 33, 10, 10, { fill: "#ffdce5", stroke: "#07191d", strokeWidth: 1 }),
+          tplPart("eye", "olho inferior", 101, 53, 10, 10, { fill: "#ffdce5", stroke: "#07191d", strokeWidth: 1 })
+        ];
+      }
+
+      function buildEngineSediment() {
+        return [
+          tplPart("ellipse", "nuvem de sedimento", 8, 8, 94, 70, { fill: "#8b5a35", stroke: "#c79256", strokeWidth: 1, opacity: 0.42 }),
+          tplPart("ellipse", "particula densa 1", 27, 30, 13, 8, { fill: "#c79256", stroke: "#c79256", strokeWidth: 0, opacity: 0.62 }),
+          tplPart("ellipse", "particula densa 2", 56, 43, 16, 9, { fill: "#c79256", stroke: "#c79256", strokeWidth: 0, opacity: 0.48 })
+        ];
+      }
+
+      function buildEnginePlant() {
+        return [
+          tplPart("capsule", "caule", 45, 15, 8, 94, { fill: "#3f9f72", stroke: "#3f9f72", strokeWidth: 0, opacity: 0.86 }),
+          tplPart("leaf", "folha esquerda", 9, 38, 42, 26, { rotation: -22, fill: "#62b36f", stroke: "#2f8f79", strokeWidth: 1, opacity: 0.8 }),
+          tplPart("leaf", "folha direita", 49, 22, 44, 27, { rotation: 18, fill: "#5ba86e", stroke: "#2f8f79", strokeWidth: 1, opacity: 0.8 }),
+          tplPart("leaf", "folha baixa", 49, 69, 36, 23, { rotation: 28, fill: "#62b36f", stroke: "#2f8f79", strokeWidth: 1, opacity: 0.72 })
+        ];
+      }
+
+      function buildEngineMayfly() {
+        return [
+          tplPart("capsule", "corpo segmentado", 22, 30, 74, 15, { fill: "#9fd3c7", stroke: "#dff8ec", strokeWidth: 1, opacity: 0.88 }),
+          tplPart("ellipse", "cabeca", 89, 27, 18, 20, { fill: "#dff8ec", stroke: "#10221f", strokeWidth: 1 }),
+          tplPart("line", "cerco 1", 20, 35, 34, 3, { rotation: 178, stroke: "#dff8ec", strokeWidth: 1.5, opacity: 0.8 }),
+          tplPart("line", "cerco 2", 20, 39, 34, 3, { rotation: 166, stroke: "#dff8ec", strokeWidth: 1.5, opacity: 0.8 }),
+          tplPart("line", "perna 1", 45, 41, 28, 3, { rotation: 58, stroke: "#9fd3c7", strokeWidth: 2 }),
+          tplPart("line", "perna 2", 61, 41, 28, 3, { rotation: 78, stroke: "#9fd3c7", strokeWidth: 2 }),
+          tplPart("line", "perna 3", 77, 41, 28, 3, { rotation: 102, stroke: "#9fd3c7", strokeWidth: 2 })
+        ];
+      }
+
+      function buildEngineGoal() {
+        return [
+          tplPart("capsule", "margem", 12, 68, 150, 34, { fill: "#6f5b39", stroke: "#b8834e", strokeWidth: 2, opacity: 0.9 }),
+          tplPart("leaf", "folha terrestre 1", 38, 35, 48, 32, { rotation: -22, fill: "#5ba86e", stroke: "#26442e", strokeWidth: 1 }),
+          tplPart("leaf", "folha terrestre 2", 78, 25, 54, 34, { rotation: 18, fill: "#62b36f", stroke: "#26442e", strokeWidth: 1 }),
+          tplPart("star", "sinal de meta", 100, 4, 28, 28, { fill: "#ffd166", stroke: "#8b6325", strokeWidth: 1 })
+        ];
+      }
+
+      function createEducationalStarterGame() {
+        const tadpole = makeEngineAsset("Girino jogador", "girino-jogador", 150, 110, buildEngineTadpole());
+        const biofilm = makeEngineAsset("Biofilme raspavel", "biofilme-raspavel", 112, 86, buildEngineBiofilm());
+        const particle = makeEngineAsset("Particula organica", "particula-organica", 48, 48, buildEngineParticle());
+        const predator = makeEngineAsset("Predador aquatico", "predador-aquatico", 136, 94, buildEnginePredator());
+        const sediment = makeEngineAsset("Sedimento denso", "sedimento-denso", 112, 88, buildEngineSediment());
+        const plant = makeEngineAsset("Planta aquatica", "planta-aquatica", 104, 124, buildEnginePlant());
+        const mayfly = makeEngineAsset("Efemeroptero raspador", "efemeroptero-raspador", 118, 72, buildEngineMayfly());
+        const goal = makeEngineAsset("Margem da floresta", "margem-da-floresta", 176, 112, buildEngineGoal());
+
+        state.assets = [tadpole, biofilm, particle, predator, sediment, plant, mayfly, goal];
+        state.selectedAssetId = tadpole.id;
+        state.name = tadpole.name;
+        state.viewW = tadpole.viewW;
+        state.viewH = tadpole.viewH;
+        state.bg = "checker";
+        state.parts = cloneParts(tadpole.parts);
+        state.selectedId = state.parts[0]?.id || null;
+        state.zoom = 1;
+        ui.assetNameInput.value = state.name;
+        ui.viewWInput.value = state.viewW;
+        ui.viewHInput.value = state.viewH;
+        ui.bgSelect.value = state.bg;
+
+        const entity = (asset, name, x, y, behavior, extra = {}) => ({
+          id: entityUid(),
+          assetId: asset.id,
+          name,
+          x,
+          y,
+          scale: 1,
+          rotation: 0,
+          behavior,
+          speed: 120,
+          value: 1,
+          text: "",
+          animation: "none",
+          animSpeed: 1,
+          animAmount: 10,
+          ...extra
+        });
+
+        state.scene = {
+          title: "Da Poca a Floresta",
+          objective: "Raspe biofilme, colete particulas, evite predadores e alcance a margem com biomassa suficiente.",
+          w: 1600,
+          h: 1000,
+          bg: "#143642",
+          entities: [
+            entity(tadpole, "Girino", 300, 510, "player", { speed: 245, value: 0, animation: "swim", animSpeed: 1.4, animAmount: 8, text: "Use o joystick ou WASD para nadar pelo ambiente." }),
+            entity(goal, "Margem da floresta", 1430, 780, "goal", { scale: 1.15, value: 0, animation: "pulse", animSpeed: 0.7, animAmount: 5, text: "Quando a biomassa atingir a meta, a energia produzida na agua pode seguir para a margem." }),
+            entity(sediment, "Sedimento denso", 930, 560, "hazard", { scale: 1.45, value: 2, animation: "pulse", animSpeed: 0.55, animAmount: 7, text: "Sedimento fino em excesso pode cobrir alimento e reduzir a qualidade do habitat." }),
+            entity(predator, "Predador 1", 1120, 260, "predator", { speed: 130, value: 5, animation: "swim", animSpeed: 1.7, animAmount: 9, text: "Predadores transferem a biomassa acumulada para outros niveis da cadeia alimentar." }),
+            entity(predator, "Predador 2", 1260, 650, "predator", { speed: 105, value: 4, animation: "swim", animSpeed: 1.35, animAmount: 8 }),
+            entity(mayfly, "Efemeroptero raspador", 725, 365, "concept", { scale: 1.05, value: 1, animation: "bob", animSpeed: 1.2, animAmount: 12, text: "Facilitacao: ao expor biofilme, o girino pode ajudar outros raspadores, como ninfas de efemeropteros." }),
+            entity(plant, "Macrofita esquerda", 190, 760, "static", { scale: 1.3, animation: "wiggle", animSpeed: 0.6, animAmount: 4 }),
+            entity(plant, "Macrofita central", 760, 820, "static", { scale: 1.15, rotation: -9, animation: "wiggle", animSpeed: 0.5, animAmount: 4 }),
+            entity(plant, "Macrofita direita", 1320, 470, "static", { scale: 1.35, rotation: 8, animation: "wiggle", animSpeed: 0.7, animAmount: 4 })
+          ]
+        };
+
+        const biofilmPoints = [[480, 390], [610, 650], [840, 465], [1040, 760], [365, 760], [1190, 420]];
+        biofilmPoints.forEach((point, index) => {
+          state.scene.entities.push(entity(biofilm, `Biofilme ${index + 1}`, point[0], point[1], "resource", {
+            scale: 0.95 + (index % 2) * 0.18,
+            rotation: index % 2 ? 12 : -8,
+            value: 5,
+            animation: "pulse",
+            animSpeed: 0.8 + index * 0.05,
+            animAmount: 5,
+            text: index === 0 ? "Biofilme reune algas, bacterias e materia organica aderidas a superficies submersas." : ""
+          }));
+        });
+
+        const particlePoints = [[420, 240], [530, 530], [690, 250], [875, 705], [1030, 310], [1170, 820], [260, 650], [1370, 610]];
+        particlePoints.forEach((point, index) => {
+          state.scene.entities.push(entity(particle, `Particula ${index + 1}`, point[0], point[1], "collectible", {
+            scale: 0.8 + (index % 3) * 0.12,
+            value: 2,
+            animation: "bob",
+            animSpeed: 0.9 + index * 0.08,
+            animAmount: 10,
+            text: index === 1 ? "Detritos tambem carregam energia e nutrientes no ecossistema aquatico." : ""
+          }));
+        });
+
+        state.game = {
+          statName: "Biomassa",
+          targetScore: 32,
+          startText: "Nade como um girino. Use Coletar perto do biofilme, pegue particulas organicas e evite predadores ate levar energia para a margem.",
+          winTitle: "Metamorfose!",
+          winText: "A biomassa produzida na poca agora segue para a margem e pode alimentar relacoes ecologicas em terra.",
+          action1: "Coletar",
+          action2: "Agitar"
+        };
+        setEntitySelection([state.scene.entities[0].id], state.scene.entities[0].id);
+        state.dirty = true;
+        setStatus("Jogo educativo base criado.");
+        setEngineStatus("Base pronta: edite entidades, conceitos, meta e textos finais.");
+        render();
+      }
+
+      function scenePointFromEvent(event) {
+        const rect = ui.sceneCanvas.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left) * ui.sceneCanvas.width / rect.width,
+          y: (event.clientY - rect.top) * ui.sceneCanvas.height / rect.height
+        };
+      }
+
+      function hitEntity(point) {
+        for (let i = state.scene.entities.length - 1; i >= 0; i--) {
+          const entity = state.scene.entities[i];
+          const bounds = entityBounds(entity);
+          if (!bounds) continue;
+          if (point.x >= bounds.x && point.x <= bounds.x + bounds.w && point.y >= bounds.y && point.y <= bounds.y + bounds.h) {
+            return entity;
+          }
+        }
+        return null;
+      }
+
+      function entityBounds(entity) {
+        const asset = assetForEntity(entity);
+        if (!asset) return null;
+        const w = asset.viewW * entity.scale;
+        const h = asset.viewH * entity.scale;
+        return {
+          x: entity.x - w / 2,
+          y: entity.y - h / 2,
+          w,
+          h
+        };
+      }
+
+      function normalizedRect(a, b) {
+        return {
+          x: Math.min(a.x, b.x),
+          y: Math.min(a.y, b.y),
+          w: Math.abs(a.x - b.x),
+          h: Math.abs(a.y - b.y)
+        };
+      }
+
+      function rectIntersects(a, b) {
+        return a.x <= b.x + b.w && a.x + a.w >= b.x && a.y <= b.y + b.h && a.y + a.h >= b.y;
+      }
+
+      function scenePointerDown(event) {
+        const point = scenePointFromEvent(event);
+        const entity = hitEntity(point);
+        ui.sceneCanvas.classList.add("isDragging");
+        event.preventDefault();
+        ui.sceneCanvas.setPointerCapture(event.pointerId);
+        if (!entity) {
+          if (!event.shiftKey && !event.ctrlKey && !event.metaKey) setEntitySelection([]);
+          sceneSelectionRect = { start: point, current: point, additive: event.shiftKey || event.ctrlKey || event.metaKey };
+          sceneDrag = {
+            pointerId: event.pointerId,
+            mode: "select"
+          };
+          render();
+          return;
+        }
+
+        if (event.shiftKey || event.ctrlKey || event.metaKey) {
+          toggleEntitySelection(entity.id);
+        } else if (!state.selectedEntityIds.includes(entity.id)) {
+          setEntitySelection([entity.id], entity.id);
+        } else {
+          state.selectedEntityId = entity.id;
+        }
+
+        const selected = selectedEntities();
+        sceneDrag = {
+          pointerId: event.pointerId,
+          mode: "move",
+          start: point,
+          entities: selected.map(item => ({ id: item.id, x: item.x, y: item.y }))
+        };
+        render();
+      }
+
+      function scenePointerMove(event) {
+        if (!sceneDrag || sceneDrag.pointerId !== event.pointerId) return;
+        event.preventDefault();
+        const point = scenePointFromEvent(event);
+        if (sceneDrag.mode === "select") {
+          sceneSelectionRect.current = point;
+          render();
+          return;
+        }
+        const dx = point.x - sceneDrag.start.x;
+        const dy = point.y - sceneDrag.start.y;
+        sceneDrag.entities.forEach(item => {
+          const entity = state.scene.entities.find(next => next.id === item.id);
+          if (!entity) return;
+          entity.x = Math.max(0, Math.min(state.scene.w, item.x + dx));
+          entity.y = Math.max(0, Math.min(state.scene.h, item.y + dy));
+        });
+        state.dirty = true;
+        render();
+      }
+
+      function scenePointerUp(event) {
+        if (!sceneDrag || sceneDrag.pointerId !== event.pointerId) {
+          ui.sceneCanvas.classList.remove("isDragging");
+          return;
+        }
+        if (sceneDrag.mode === "select" && sceneSelectionRect) {
+          const rect = normalizedRect(sceneSelectionRect.start, sceneSelectionRect.current);
+          const selectedIds = state.scene.entities
+            .filter(entity => {
+              const bounds = entityBounds(entity);
+              return bounds && rectIntersects(rect, bounds);
+            })
+            .map(entity => entity.id);
+          const next = sceneSelectionRect.additive ? [...state.selectedEntityIds, ...selectedIds] : selectedIds;
+          setEntitySelection(next, selectedIds[selectedIds.length - 1] || state.selectedEntityId);
+          if (selectedIds.length) setEngineStatus(`${selectedIds.length} ${selectedIds.length === 1 ? "entidade selecionada" : "entidades selecionadas"}.`);
+        }
+        sceneSelectionRect = null;
+        sceneDrag = null;
+        ui.sceneCanvas.classList.remove("isDragging");
+        render();
+      }
+
+      function drawScene() {
+        const t = scenePreviewTime || performance.now();
+        ui.sceneCanvas.width = state.scene.w;
+        ui.sceneCanvas.height = state.scene.h;
+        sceneCtx.clearRect(0, 0, state.scene.w, state.scene.h);
+        const grd = sceneCtx.createLinearGradient(0, 0, 0, state.scene.h);
+        grd.addColorStop(0, state.scene.bg);
+        grd.addColorStop(1, "#26442e");
+        sceneCtx.fillStyle = grd;
+        sceneCtx.fillRect(0, 0, state.scene.w, state.scene.h);
+        drawSceneGrid();
+        state.scene.entities.forEach(entity => {
+          const asset = assetForEntity(entity);
+          if (!asset) return;
+          const anim = entityAnimationFrame(entity, t);
+          drawAssetRuntime(sceneCtx, asset, anim.x, anim.y, anim.scale, anim.rotation * Math.PI / 180, state.selectedEntityIds.includes(entity.id), entity.id === state.selectedEntityId, anim.alpha);
+        });
+        drawSceneSelectionRect();
+      }
+
+      function entityAnimationFrame(entity, time = 0) {
+        const type = entity.animation || "none";
+        const speed = Math.max(0, number(entity.animSpeed, 1));
+        const amount = Math.max(0, number(entity.animAmount, 10));
+        const phase = time * 0.001 * speed + entity.id.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0) * 0.03;
+        const wave = Math.sin(phase * Math.PI * 2);
+        const frame = {
+          x: entity.x,
+          y: entity.y,
+          scale: entity.scale,
+          rotation: entity.rotation,
+          alpha: 1
+        };
+        if (type === "bob") {
+          frame.y += wave * amount;
+        } else if (type === "swim") {
+          frame.x += wave * amount * 0.35;
+          frame.rotation += wave * amount * 0.65;
+        } else if (type === "pulse") {
+          frame.scale *= 1 + wave * amount * 0.006;
+        } else if (type === "wiggle") {
+          frame.rotation += wave * amount;
+        } else if (type === "spin") {
+          frame.rotation += time * 0.03 * speed * (amount / 10 || 1);
+        } else if (type === "blink") {
+          frame.alpha = 0.38 + (0.62 * (0.5 + wave * 0.5));
+        }
+        return frame;
+      }
+
+      function drawSceneSelectionRect() {
+        if (!sceneSelectionRect) return;
+        const rect = normalizedRect(sceneSelectionRect.start, sceneSelectionRect.current);
+        sceneCtx.save();
+        sceneCtx.fillStyle = "rgba(255, 209, 102, 0.14)";
+        sceneCtx.strokeStyle = "#ffd166";
+        sceneCtx.lineWidth = 2;
+        sceneCtx.setLineDash([12, 8]);
+        sceneCtx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        sceneCtx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+        sceneCtx.restore();
+      }
+
+      function drawSceneGrid() {
+        sceneCtx.save();
+        sceneCtx.globalAlpha = 0.16;
+        sceneCtx.strokeStyle = "#ffffff";
+        sceneCtx.lineWidth = 1;
+        for (let x = 0; x <= state.scene.w; x += 100) {
+          sceneCtx.beginPath();
+          sceneCtx.moveTo(x, 0);
+          sceneCtx.lineTo(x, state.scene.h);
+          sceneCtx.stroke();
+        }
+        for (let y = 0; y <= state.scene.h; y += 100) {
+          sceneCtx.beginPath();
+          sceneCtx.moveTo(0, y);
+          sceneCtx.lineTo(state.scene.w, y);
+          sceneCtx.stroke();
+        }
+        sceneCtx.restore();
+      }
+
+      function drawAssetRuntime(ctx, asset, x, y, scaleValue = 1, rotation = 0, selected = false, primary = false, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.scale(scaleValue, scaleValue);
+        ctx.translate(-asset.viewW / 2, -asset.viewH / 2);
+        asset.parts.forEach(part => drawRuntimePart(ctx, part));
+        if (selected) {
+          ctx.strokeStyle = primary ? "#ffd166" : "#70c7ba";
+          ctx.lineWidth = 3 / Math.max(0.25, scaleValue);
+          ctx.setLineDash([10 / Math.max(0.25, scaleValue), 7 / Math.max(0.25, scaleValue)]);
+          ctx.strokeRect(0, 0, asset.viewW, asset.viewH);
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      }
+
+      function runtimeRoundRect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function runtimePolygon(ctx, points) {
+        ctx.beginPath();
+        points.forEach(([x, y], index) => {
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+      }
+
+      function runtimeRegularPoints(part, sides) {
+        const { cx, cy } = partCenter(part);
+        const rx = part.w / 2;
+        const ry = part.h / 2;
+        return Array.from({ length: sides }, (_, i) => {
+          const a = -Math.PI / 2 + (i / sides) * Math.PI * 2;
+          return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+        });
+      }
+
+      function runtimeStarPoints(part) {
+        const { cx, cy } = partCenter(part);
+        const outer = Math.min(part.w, part.h) / 2;
+        const inner = outer * 0.46;
+        return Array.from({ length: 10 }, (_, i) => {
+          const r = i % 2 === 0 ? outer : inner;
+          const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+          return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+        });
+      }
+
+      function runtimePartTransform(ctx, part) {
+        const { cx, cy } = partCenter(part);
+        ctx.translate(cx, cy);
+        ctx.rotate((part.rotation || 0) * Math.PI / 180);
+        ctx.translate(-cx, -cy);
+      }
+
+      function runtimeFillStroke(ctx, part) {
+        if (part.type !== "line") ctx.fill();
+        if (part.strokeWidth > 0) ctx.stroke();
+      }
+
+      function drawRuntimePart(ctx, part) {
+        ctx.save();
+        runtimePartTransform(ctx, part);
+        ctx.globalAlpha *= Math.max(0, Math.min(1, number(part.opacity, 1)));
+        ctx.fillStyle = part.fill || "#ffffff";
+        ctx.strokeStyle = part.stroke || "#17211d";
+        ctx.lineWidth = Math.max(0, number(part.strokeWidth, 0));
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+
+        if (part.type === "ellipse" || part.type === "eye") {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+          runtimeFillStroke(ctx, part);
+          if (part.type === "eye") {
+            ctx.fillStyle = "#17211d";
+            ctx.beginPath();
+            ctx.arc(cx + w * 0.18, cy - h * 0.12, Math.min(w, h) * 0.19, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (part.type === "capsule" || part.type === "rect") {
+          const r = part.type === "capsule" ? Math.min(w, h) / 2 : Math.min(part.corner || 0, Math.min(w, h) / 2);
+          runtimeRoundRect(ctx, x, y, w, h, r);
+          runtimeFillStroke(ctx, part);
+        } else if (part.type === "triangle") {
+          runtimePolygon(ctx, [[cx, y], [x + w, y + h], [x, y + h]]);
+          runtimeFillStroke(ctx, part);
+        } else if (part.type === "diamond") {
+          runtimePolygon(ctx, [[cx, y], [x + w, cy], [cx, y + h], [x, cy]]);
+          runtimeFillStroke(ctx, part);
+        } else if (part.type === "star") {
+          runtimePolygon(ctx, runtimeStarPoints(part));
+          runtimeFillStroke(ctx, part);
+        } else if (part.type === "polygon") {
+          runtimePolygon(ctx, runtimeRegularPoints(part, part.sides || 6));
+          runtimeFillStroke(ctx, part);
+        } else if (part.type === "line") {
+          ctx.beginPath();
+          ctx.moveTo(x, cy);
+          ctx.lineTo(x + w, cy);
+          ctx.stroke();
+        } else {
+          drawRuntimeCurve(ctx, part);
+          runtimeFillStroke(ctx, part);
+        }
+        ctx.restore();
+      }
+
+      function drawRuntimeCurve(ctx, part) {
+        const x = part.x;
+        const y = part.y;
+        const w = part.w;
+        const h = part.h;
+        ctx.beginPath();
+        if (part.type === "wing") {
+          ctx.moveTo(x + w * 0.06, y + h * 0.56);
+          ctx.bezierCurveTo(x + w * 0.24, y + h * 0.08, x + w * 0.76, y - h * 0.06, x + w * 0.95, y + h * 0.38);
+          ctx.bezierCurveTo(x + w * 0.7, y + h * 0.98, x + w * 0.28, y + h * 0.92, x + w * 0.06, y + h * 0.56);
+        } else if (part.type === "leaf") {
+          ctx.moveTo(x + w * 0.04, y + h * 0.68);
+          ctx.bezierCurveTo(x + w * 0.2, y + h * 0.1, x + w * 0.74, y - h * 0.04, x + w * 0.96, y + h * 0.22);
+          ctx.bezierCurveTo(x + w * 0.82, y + h * 0.84, x + w * 0.24, y + h * 0.98, x + w * 0.04, y + h * 0.68);
+        } else if (part.type === "drop") {
+          ctx.moveTo(x + w * 0.5, y);
+          ctx.bezierCurveTo(x + w * 0.84, y + h * 0.28, x + w * 0.92, y + h * 0.58, x + w * 0.72, y + h * 0.84);
+          ctx.bezierCurveTo(x + w * 0.55, y + h * 1.06, x + w * 0.18, y + h * 0.98, x + w * 0.12, y + h * 0.66);
+          ctx.bezierCurveTo(x + w * 0.08, y + h * 0.4, x + w * 0.22, y + h * 0.22, x + w * 0.5, y);
+        } else if (part.type === "egg") {
+          ctx.moveTo(x + w * 0.5, y);
+          ctx.bezierCurveTo(x + w * 0.82, y, x + w * 0.98, y + h * 0.34, x + w * 0.9, y + h * 0.66);
+          ctx.bezierCurveTo(x + w * 0.8, y + h * 1.02, x + w * 0.2, y + h * 1.02, x + w * 0.1, y + h * 0.66);
+          ctx.bezierCurveTo(x + w * 0.02, y + h * 0.34, x + w * 0.18, y, x + w * 0.5, y);
+        } else if (part.type === "crescent") {
+          ctx.moveTo(x + w * 0.78, y + h * 0.06);
+          ctx.bezierCurveTo(x + w * 0.35, y + h * 0.12, x + w * 0.12, y + h * 0.42, x + w * 0.18, y + h * 0.72);
+          ctx.bezierCurveTo(x + w * 0.25, y + h * 1.02, x + w * 0.6, y + h * 1.04, x + w * 0.84, y + h * 0.78);
+          ctx.bezierCurveTo(x + w * 0.55, y + h * 0.84, x + w * 0.38, y + h * 0.62, x + w * 0.42, y + h * 0.38);
+          ctx.bezierCurveTo(x + w * 0.45, y + h * 0.18, x + w * 0.58, y + h * 0.08, x + w * 0.78, y + h * 0.06);
+        } else {
+          ctx.rect(x, y, w, h);
+        }
+        ctx.closePath();
+      }
+
+      function exportGame() {
+        const data = {
+          title: state.scene.title,
+          objective: state.scene.objective,
+          scene: {
+            w: state.scene.w,
+            h: state.scene.h,
+            bg: state.scene.bg
+          },
+          game: {
+            statName: state.game.statName,
+            targetScore: state.game.targetScore,
+            startText: state.game.startText,
+            winTitle: state.game.winTitle,
+            winText: state.game.winText,
+            action1: state.game.action1,
+            action2: state.game.action2
+          },
+          assets: state.assets.map(asset => ({
+            id: asset.id,
+            label: asset.label,
+            viewW: asset.viewW,
+            viewH: asset.viewH,
+            svg: assetSvgMarkup(asset)
+          })),
+          entities: state.scene.entities.map(entity => ({ ...entity }))
+        };
+        const payload = JSON.stringify(data);
+        return `<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="${state.scene.bg}">
+  <title>${escapeHtml(state.scene.title)}</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #07191d; color: #f8fbf5; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { touch-action: none; }
+    #app { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(180deg, ${state.scene.bg}, #173f43); }
+    #viewport { position: absolute; inset: 0; overflow: hidden; }
+    #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .sprite { position: absolute; left: 0; top: 0; transform-origin: center; will-change: transform; }
+    .sprite svg { width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+    .is-hidden { display: none; }
+    .hud { position: fixed; z-index: 4; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; pointer-events: none; }
+    h1 { margin: 0; font-size: clamp(22px, 5.6vw, 42px); line-height: 0.96; text-shadow: 0 3px 16px rgba(0,0,0,0.36); }
+    .objective { margin-top: 6px; max-width: 32rem; color: #cbded5; font-size: clamp(12px, 3.2vw, 15px); line-height: 1.3; text-shadow: 0 2px 9px rgba(0,0,0,0.42); }
+    .score { min-width: 150px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; background: rgba(5,23,28,0.82); box-shadow: 0 16px 42px rgba(0,0,0,0.28); text-align: right; backdrop-filter: blur(12px); }
+    .score b { display: block; color: #ffd166; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .score span { display: block; margin-top: 4px; color: #cbded5; font-size: 11px; }
+    .bar { height: 7px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,0.14); }
+    .bar i { display: block; width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8de37f, #38d8b6); transition: width 160ms ease; }
+    .controls { position: fixed; z-index: 5; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); width: 124px; height: 124px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.16), rgba(255,255,255,0.04) 55%, rgba(0,0,0,0.2)); box-shadow: 0 16px 42px rgba(0,0,0,0.28); touch-action: none; backdrop-filter: blur(10px); }
+    .knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: linear-gradient(145deg, rgba(255,255,255,0.42), rgba(255,255,255,0.14)); border: 1px solid rgba(255,255,255,0.28); transform: translate(0, 0); }
+    .actions { position: fixed; z-index: 5; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 9px; flex-wrap: wrap; max-width: min(62vw, 520px); }
+    .action { min-width: 92px; min-height: 48px; padding: 8px 12px; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; background: rgba(5,23,28,0.82); color: #f8fbf5; font: inherit; font-weight: 850; box-shadow: 0 16px 42px rgba(0,0,0,0.28); backdrop-filter: blur(10px); }
+    .action:active { transform: scale(0.97); }
+    .overlay { position: fixed; z-index: 12; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(3,13,16,0.62); backdrop-filter: blur(7px); }
+    .overlay.is-hidden { display: none; }
+    .modal { width: min(100%, 620px); max-height: calc(100dvh - 36px); overflow: auto; padding: 22px; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; background: rgba(5,23,28,0.96); box-shadow: 0 22px 70px rgba(0,0,0,0.48); }
+    .modal h2 { margin: 0; font-size: clamp(32px, 9vw, 58px); line-height: 0.95; }
+    .modal p { margin: 12px 0 0; color: #cbded5; font-size: clamp(15px, 4vw, 18px); line-height: 1.38; }
+    .modal button { width: 100%; min-height: 52px; margin-top: 18px; border: 0; border-radius: 8px; background: linear-gradient(180deg, #ffd166, #f4a261); color: #1e2315; font: inherit; font-weight: 850; }
+    .flash { position: fixed; inset: 0; pointer-events: none; background: rgba(239,71,111,0.32); opacity: 0; transition: opacity 120ms ease; }
+    .flash.hit { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="viewport"><div id="world"></div></div>
+    <header class="hud">
+      <div>
+        <h1 id="title"></h1>
+        <div class="objective" id="objective"></div>
+      </div>
+      <div class="score"><b id="score">0</b><span id="scoreLabel">pontos</span><div class="bar"><i id="scoreFill"></i></div></div>
+    </header>
+    <div class="actions">
+      <button class="action" id="action1Btn" type="button">Acao</button>
+      <button class="action" id="action2Btn" type="button">Pulso</button>
+    </div>
+    <div class="controls" id="stick" aria-label="Controle de movimento"><div class="knob" id="knob"></div></div>
+    <div class="overlay" id="startOverlay"><section class="modal"><h2 id="startTitle"></h2><p id="startText"></p><button id="startBtn" type="button">Comecar</button></section></div>
+    <div class="overlay is-hidden" id="lessonOverlay"><section class="modal"><h2>Conceito</h2><p id="lessonText"></p><button id="lessonBtn" type="button">Continuar</button></section></div>
+    <div class="overlay is-hidden" id="endOverlay"><section class="modal"><h2 id="endTitle"></h2><p id="endText"></p><button id="restartBtn" type="button">Jogar de novo</button></section></div>
+    <div class="flash" id="flash"></div>
+  </div>
+  <script>
+    const GAME = ${payload};
+    const world = document.getElementById("world");
+    const scoreEl = document.getElementById("score");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const scoreFill = document.getElementById("scoreFill");
+    const titleEl = document.getElementById("title");
+    const objectiveEl = document.getElementById("objective");
+    const stick = document.getElementById("stick");
+    const knob = document.getElementById("knob");
+    const flash = document.getElementById("flash");
+    const action1Btn = document.getElementById("action1Btn");
+    const action2Btn = document.getElementById("action2Btn");
+    const startOverlay = document.getElementById("startOverlay");
+    const lessonOverlay = document.getElementById("lessonOverlay");
+    const endOverlay = document.getElementById("endOverlay");
+    const startTitle = document.getElementById("startTitle");
+    const startText = document.getElementById("startText");
+    const startBtn = document.getElementById("startBtn");
+    const lessonText = document.getElementById("lessonText");
+    const lessonBtn = document.getElementById("lessonBtn");
+    const endTitle = document.getElementById("endTitle");
+    const endText = document.getElementById("endText");
+    const restartBtn = document.getElementById("restartBtn");
+    const assets = new Map(GAME.assets.map(asset => [asset.id, asset]));
+    const entities = GAME.entities.map((entity, index) => ({ ...entity, startX: entity.x, startY: entity.y, startRotation: entity.rotation, vx: 0, vy: 0, phase: index * 1.7, active: true }));
+    const input = { x: 0, y: 0, action1: false, action2: false, keys: new Set(), pointerId: null };
+    const camera = { x: 0, y: 0 };
+    const conceptsSeen = new Set();
+    let score = 0;
+    let last = 0;
+    let running = false;
+    let lessonOpen = false;
+    let ended = false;
+    let hitCooldown = 0;
+
+    titleEl.textContent = GAME.title || "Jogo HTML";
+    objectiveEl.textContent = GAME.objective || "Explore a cena.";
+    scoreLabel.textContent = (GAME.game.statName || "pontos") + " / " + (GAME.game.targetScore || 30);
+    action1Btn.textContent = GAME.game.action1 || "Acao";
+    action2Btn.textContent = GAME.game.action2 || "Pulso";
+    startTitle.textContent = GAME.title || "Jogo HTML";
+    startText.textContent = GAME.game.startText || GAME.objective || "Explore a cena.";
+    endTitle.textContent = GAME.game.winTitle || "Objetivo concluido!";
+    endText.textContent = GAME.game.winText || "Objetivo concluido.";
+    world.style.width = GAME.scene.w + "px";
+    world.style.height = GAME.scene.h + "px";
+    world.style.background = "linear-gradient(180deg, " + GAME.scene.bg + ", #26442e)";
+    setScore(0);
+
+    for (const entity of entities) {
+      const asset = assets.get(entity.assetId);
+      if (!asset) continue;
+      const el = document.createElement("div");
+      el.className = "sprite";
+      el.style.width = asset.viewW + "px";
+      el.style.height = asset.viewH + "px";
+      el.innerHTML = asset.svg;
+      entity.el = el;
+      world.appendChild(el);
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function playerEntity() {
+      return entities.find(entity => entity.behavior === "player") || entities[0];
+    }
+
+    function radius(entity) {
+      const asset = assets.get(entity.assetId);
+      if (!asset) return 20;
+      return Math.max(asset.viewW, asset.viewH) * entity.scale * 0.34;
+    }
+
+    function setScore(value) {
+      score = clamp(value, 0, Number(GAME.game.targetScore || 30));
+      scoreEl.textContent = Math.round(score);
+      scoreFill.style.width = Math.min(100, score / Math.max(1, Number(GAME.game.targetScore || 30)) * 100) + "%";
+    }
+
+    function gain(entity) {
+      setScore(score + Number(entity.value || 1));
+      showLesson(entity);
+      if (score >= Number(GAME.game.targetScore || 30)) finishGame();
+    }
+
+    function damage(amount) {
+      if (hitCooldown > 0) return;
+      hitCooldown = 0.85;
+      setScore(score - amount);
+      flash.classList.add("hit");
+      setTimeout(() => flash.classList.remove("hit"), 130);
+    }
+
+    function showLesson(entity) {
+      if (!entity.text || conceptsSeen.has(entity.id)) return;
+      conceptsSeen.add(entity.id);
+      lessonText.textContent = entity.text;
+      lessonOverlay.classList.remove("is-hidden");
+      lessonOpen = true;
+    }
+
+    function finishGame() {
+      if (ended) return;
+      ended = true;
+      running = false;
+      endOverlay.classList.remove("is-hidden");
+    }
+
+    function resetGame() {
+      setScore(0);
+      conceptsSeen.clear();
+      for (const entity of entities) {
+        entity.active = true;
+        entity.x = entity.startX;
+        entity.y = entity.startY;
+        entity.rotation = entity.startRotation || 0;
+      }
+      ended = false;
+      lessonOpen = false;
+      running = true;
+      hitCooldown = 0;
+      input.action1 = false;
+      input.action2 = false;
+      startOverlay.classList.add("is-hidden");
+      lessonOverlay.classList.add("is-hidden");
+      endOverlay.classList.add("is-hidden");
+    }
+
+    function updateKeyboardVector() {
+      let x = 0;
+      let y = 0;
+      if (input.keys.has("arrowleft") || input.keys.has("a")) x -= 1;
+      if (input.keys.has("arrowright") || input.keys.has("d")) x += 1;
+      if (input.keys.has("arrowup") || input.keys.has("w")) y -= 1;
+      if (input.keys.has("arrowdown") || input.keys.has("s")) y += 1;
+      if (x || y) {
+        const d = Math.hypot(x, y);
+        input.x = x / d;
+        input.y = y / d;
+      } else if (input.pointerId === null) {
+        input.x = 0;
+        input.y = 0;
+      }
+    }
+
+    function update(dt) {
+      if (!running || lessonOpen || ended) return;
+      hitCooldown = Math.max(0, hitCooldown - dt);
+      updateKeyboardVector();
+      const player = playerEntity();
+      if (player) {
+        player.x = clamp(player.x + input.x * player.speed * dt, 0, GAME.scene.w);
+        player.y = clamp(player.y + input.y * player.speed * dt, 0, GAME.scene.h);
+        if (input.x || input.y) player.rotation = Math.atan2(input.y, input.x) * 180 / Math.PI;
+      }
+
+      for (const entity of entities) {
+        if (!entity.active) continue;
+        if (entity.behavior === "wander" || entity.behavior === "concept") {
+          entity.phase += dt;
+          entity.x = clamp(entity.x + Math.cos(entity.phase * 1.7) * entity.speed * dt, 0, GAME.scene.w);
+          entity.y = clamp(entity.y + Math.sin(entity.phase * 1.3) * entity.speed * dt, 0, GAME.scene.h);
+          entity.rotation += Math.sin(entity.phase) * 40 * dt;
+        }
+        if (player && entity.behavior === "predator") {
+          const d = Math.hypot(player.x - entity.x, player.y - entity.y);
+          if (d < 420) {
+            const a = Math.atan2(player.y - entity.y, player.x - entity.x);
+            entity.x = clamp(entity.x + Math.cos(a) * entity.speed * dt, 0, GAME.scene.w);
+            entity.y = clamp(entity.y + Math.sin(a) * entity.speed * dt, 0, GAME.scene.h);
+            entity.rotation = a * 180 / Math.PI;
+          }
+          if (input.action2 && d < 180) {
+            const a = Math.atan2(entity.y - player.y, entity.x - player.x);
+            entity.x = clamp(entity.x + Math.cos(a) * 260 * dt, 0, GAME.scene.w);
+            entity.y = clamp(entity.y + Math.sin(a) * 260 * dt, 0, GAME.scene.h);
+          }
+        }
+        if (player && entity !== player && ["collectible", "resource", "hazard", "predator", "concept", "goal"].includes(entity.behavior)) {
+          const d = Math.hypot(player.x - entity.x, player.y - entity.y);
+          if (d < radius(player) + radius(entity)) {
+            if (entity.behavior === "collectible") {
+              entity.active = false;
+              gain(entity);
+            } else if (entity.behavior === "resource" && input.action1) {
+              entity.active = false;
+              gain(entity);
+            } else if (entity.behavior === "concept") {
+              showLesson(entity);
+              entity.active = false;
+            } else if (entity.behavior === "goal") {
+              if (score >= Number(GAME.game.targetScore || 30)) finishGame();
+              else showLesson({ id: entity.id + "-goal", text: entity.text || "Ainda falta cumprir a meta antes de concluir." });
+            } else {
+              damage(Number(entity.value || 1));
+              showLesson(entity);
+            }
+          }
+        }
+      }
+
+      if (player) {
+        camera.x += (clamp(player.x - innerWidth / 2, 0, Math.max(0, GAME.scene.w - innerWidth)) - camera.x) * 0.12;
+        camera.y += (clamp(player.y - innerHeight / 2, 0, Math.max(0, GAME.scene.h - innerHeight)) - camera.y) * 0.12;
+      }
+    }
+
+    function animationFrame(entity, time = 0) {
+      const type = entity.animation || "none";
+      const speed = Math.max(0, Number(entity.animSpeed || 1));
+      const amount = Math.max(0, Number(entity.animAmount || 10));
+      const seed = String(entity.id || entity.name || "").split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
+      const phase = time * 0.001 * speed + seed * 0.03;
+      const wave = Math.sin(phase * Math.PI * 2);
+      const frame = {
+        x: entity.x,
+        y: entity.y,
+        scale: entity.scale,
+        rotation: entity.rotation,
+        opacity: 1
+      };
+      if (type === "bob") {
+        frame.y += wave * amount;
+      } else if (type === "swim") {
+        frame.x += wave * amount * 0.35;
+        frame.rotation += wave * amount * 0.65;
+      } else if (type === "pulse") {
+        frame.scale *= 1 + wave * amount * 0.006;
+      } else if (type === "wiggle") {
+        frame.rotation += wave * amount;
+      } else if (type === "spin") {
+        frame.rotation += time * 0.03 * speed * (amount / 10 || 1);
+      } else if (type === "blink") {
+        frame.opacity = 0.38 + (0.62 * (0.5 + wave * 0.5));
+      }
+      return frame;
+    }
+
+    function render() {
+      const now = performance.now();
+      world.style.transform = "translate(" + (-camera.x) + "px, " + (-camera.y) + "px)";
+      for (const entity of entities) {
+        if (!entity.el) continue;
+        entity.el.classList.toggle("is-hidden", !entity.active);
+        const frame = animationFrame(entity, now);
+        entity.el.style.left = frame.x + "px";
+        entity.el.style.top = frame.y + "px";
+        entity.el.style.opacity = frame.opacity;
+        entity.el.style.transform = "translate(-50%, -50%) rotate(" + frame.rotation + "deg) scale(" + frame.scale + ")";
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.033, (now - last) / 1000 || 0.016);
+      last = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function setStickFromEvent(event) {
+      const rect = stick.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const max = rect.width * 0.35;
+      const dx = event.clientX - cx;
+      const dy = event.clientY - cy;
+      const len = Math.hypot(dx, dy);
+      const n = len > 0 ? Math.min(1, len / max) : 0;
+      const nx = len > 0 ? dx / len : 0;
+      const ny = len > 0 ? dy / len : 0;
+      input.x = nx * n;
+      input.y = ny * n;
+      knob.style.transform = "translate(" + (nx * n * max) + "px, " + (ny * n * max) + "px)";
+    }
+
+    startBtn.addEventListener("click", resetGame);
+    restartBtn.addEventListener("click", resetGame);
+    lessonBtn.addEventListener("click", () => {
+      lessonOpen = false;
+      lessonOverlay.classList.add("is-hidden");
+    });
+    function bindAction(button, key) {
+      button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        input[key] = true;
+        button.setPointerCapture(event.pointerId);
+      });
+      button.addEventListener("pointerup", () => { input[key] = false; });
+      button.addEventListener("pointercancel", () => { input[key] = false; });
+      button.addEventListener("pointerleave", () => { input[key] = false; });
+    }
+    bindAction(action1Btn, "action1");
+    bindAction(action2Btn, "action2");
+    stick.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      input.pointerId = event.pointerId;
+      stick.setPointerCapture(event.pointerId);
+      setStickFromEvent(event);
+    });
+    stick.addEventListener("pointermove", event => {
+      if (input.pointerId !== event.pointerId) return;
+      event.preventDefault();
+      setStickFromEvent(event);
+    });
+    function clearStick(event) {
+      if (event && input.pointerId !== event.pointerId) return;
+      input.pointerId = null;
+      input.x = 0;
+      input.y = 0;
+      knob.style.transform = "translate(0, 0)";
+    }
+    stick.addEventListener("pointerup", clearStick);
+    stick.addEventListener("pointercancel", clearStick);
+    window.addEventListener("keydown", event => {
+      const key = event.key.toLowerCase();
+      input.keys.add(key);
+      if (key === " " || key === "j") input.action1 = true;
+      if (key === "k") input.action2 = true;
+      if (lessonOpen && (key === "enter" || key === "escape" || key === " ")) lessonBtn.click();
+      if (!running && !ended && (key === "enter" || key === " ")) resetGame();
+    });
+    window.addEventListener("keyup", event => {
+      const key = event.key.toLowerCase();
+      input.keys.delete(key);
+      if (key === " " || key === "j") input.action1 = false;
+      if (key === "k") input.action2 = false;
+    });
+    requestAnimationFrame(loop);
+  <\/script>
+</body>
+</html>`;
+      }
+
       function markDirty() {
         state.dirty = true;
         render();
@@ -1988,6 +3974,16 @@
 
       function setStatus(text) {
         ui.statusText.textContent = text;
+      }
+
+      function openManual() {
+        ui.manualOverlay.classList.remove("isHidden");
+        ui.manualCloseBtn.focus();
+      }
+
+      function closeManual() {
+        ui.manualOverlay.classList.add("isHidden");
+        ui.manualBtn.focus();
       }
 
       function updatePart(id, patch) {
@@ -2003,6 +3999,8 @@
 
       function selectPart(id) {
         state.selectedId = id;
+        state.selectedEntityId = null;
+        state.selectedEntityIds = [];
         render();
       }
 
@@ -2359,12 +4357,12 @@
         return ui.svgCode.value;
       }
 
-      async function copyText(text) {
+      async function copyText(text, fallbackTextarea = null) {
         try {
           await navigator.clipboard.writeText(text);
           setStatus("Codigo copiado.");
         } catch (error) {
-          const textarea = state.exportMode === "dom" ? ui.domCode : state.exportMode === "canvas" ? ui.canvasCode : ui.svgCode;
+          const textarea = fallbackTextarea || (state.exportMode === "dom" ? ui.domCode : state.exportMode === "canvas" ? ui.canvasCode : ui.svgCode);
           textarea.focus();
           textarea.select();
           document.execCommand("copy");
@@ -2386,7 +4384,10 @@
           viewW: state.viewW,
           viewH: state.viewH,
           bg: state.bg,
-          parts: state.parts
+          parts: state.parts,
+          assets: state.assets,
+          scene: state.scene,
+          game: state.game
         };
       }
 
@@ -2397,10 +4398,61 @@
         state.bg = data.bg || "checker";
         state.parts = Array.isArray(data.parts) ? data.parts.map(part => ({ ...part, id: part.id || uid() })) : [];
         state.selectedId = state.parts[0]?.id || null;
+        state.assets = Array.isArray(data.assets)
+          ? data.assets.map(asset => ({
+              ...asset,
+              id: asset.id || assetUid(),
+              label: asset.label || asset.name || "Asset",
+              name: asset.name || sanitizeName(asset.label || "asset"),
+              viewW: Math.max(64, number(asset.viewW, 360)),
+              viewH: Math.max(64, number(asset.viewH, 260)),
+              parts: Array.isArray(asset.parts) ? cloneParts(asset.parts) : []
+            }))
+          : [];
+        state.selectedAssetId = state.assets[0]?.id || null;
+        const scene = data.scene || {};
+        const game = data.game || {};
+        state.scene = {
+          title: scene.title || "Jogo de Ecologia",
+          objective: scene.objective || "Colete recursos e evite ameacas.",
+          w: Math.max(640, number(scene.w, 1600)),
+          h: Math.max(480, number(scene.h, 1000)),
+          bg: scene.bg || "#143642",
+          entities: Array.isArray(scene.entities)
+            ? scene.entities.map(entity => ({
+                ...entity,
+                id: entity.id || entityUid(),
+                x: number(entity.x, 800),
+                y: number(entity.y, 500),
+                scale: Math.max(0.05, number(entity.scale, 1)),
+                rotation: number(entity.rotation, 0),
+                behavior: entity.behavior || "static",
+                speed: Math.max(0, number(entity.speed, 120)),
+                value: Math.max(0, number(entity.value, 1)),
+                text: entity.text || "",
+                animation: entity.animation || "none",
+                animSpeed: Math.max(0, number(entity.animSpeed, 1)),
+                animAmount: Math.max(0, number(entity.animAmount, 10))
+              }))
+            : []
+        };
+        state.game = {
+          statName: game.statName || "Biomassa",
+          targetScore: Math.max(1, number(game.targetScore, 30)),
+          startText: game.startText || "Explore o ambiente, transforme recursos em biomassa e descubra conceitos ecologicos.",
+          winTitle: game.winTitle || "Objetivo concluido!",
+          winText: game.winText || "Objetivo concluido: a energia acumulada agora segue para outra etapa do ecossistema.",
+          action1: game.action1 || "Coletar",
+          action2: game.action2 || "Pulso"
+        };
+        state.selectedEntityId = state.scene.entities[0]?.id || null;
+        state.selectedEntityIds = state.selectedEntityId ? [state.selectedEntityId] : [];
         ui.assetNameInput.value = state.name;
         ui.viewWInput.value = state.viewW;
         ui.viewHInput.value = state.viewH;
         ui.bgSelect.value = state.bg;
+        ui.sceneCanvas.width = state.scene.w;
+        ui.sceneCanvas.height = state.scene.h;
         state.dirty = false;
         render();
       }
@@ -2550,21 +4602,121 @@
         }
       });
 
+      ui.manualBtn.addEventListener("click", openManual);
+      ui.manualCloseBtn.addEventListener("click", closeManual);
+      ui.manualOverlay.addEventListener("click", event => {
+        if (event.target === ui.manualOverlay) closeManual();
+      });
+
+      ui.starterGameBtn.addEventListener("click", createEducationalStarterGame);
+      ui.saveAssetToLibraryBtn.addEventListener("click", saveCurrentAssetToLibrary);
+      ui.exportGameBtn.addEventListener("click", () => {
+        ui.gameCode.value = exportGame();
+        ui.gameCode.focus();
+        ui.gameCode.select();
+        setEngineStatus("HTML do jogo gerado e selecionado.");
+      });
+      ui.copyGameBtn.addEventListener("click", () => {
+        ui.gameCode.value = exportGame();
+        copyText(ui.gameCode.value, ui.gameCode);
+        setEngineStatus("HTML do jogo copiado.");
+      });
+      ui.assetLibrary.addEventListener("click", event => {
+        const button = event.target.closest("[data-asset]");
+        if (!button) return;
+        state.selectedAssetId = button.dataset.asset;
+        render();
+      });
+      ui.assetSelect.addEventListener("change", () => {
+        state.selectedAssetId = ui.assetSelect.value;
+        render();
+      });
+      ui.addEntityBtn.addEventListener("click", addEntityFromAsset);
+      ui.clearSceneBtn.addEventListener("click", clearScene);
+      ui.centerSceneBtn.addEventListener("click", centerSceneOnPlayer);
+      ui.entityList.addEventListener("click", event => {
+        const button = event.target.closest("[data-entity]");
+        if (!button) return;
+        if (event.shiftKey || event.ctrlKey || event.metaKey) toggleEntitySelection(button.dataset.entity);
+        else selectEntity(button.dataset.entity);
+      });
+      ui.sceneCanvas.addEventListener("pointerdown", scenePointerDown);
+      ui.sceneCanvas.addEventListener("pointermove", scenePointerMove);
+      ui.sceneCanvas.addEventListener("pointerup", scenePointerUp);
+      ui.sceneCanvas.addEventListener("pointercancel", scenePointerUp);
+
+      [ui.sceneTitleInput, ui.sceneObjectiveInput, ui.sceneWInput, ui.sceneHInput, ui.sceneBgInput].forEach(input => {
+        input.addEventListener("input", syncSceneSettings);
+      });
+
+      [ui.statNameInput, ui.targetScoreInput, ui.startTextInput, ui.winTextInput, ui.action1Input, ui.action2Input].forEach(input => {
+        input.addEventListener("input", syncGameSettings);
+      });
+
+      [
+        [ui.entityNameInput, "name", value => value || "Entidade"],
+        [ui.entityXInput, "x", number],
+        [ui.entityYInput, "y", number],
+        [ui.entityScaleInput, "scale", value => Math.max(0.05, number(value, 1))],
+        [ui.entityRotationInput, "rotation", number],
+        [ui.entityBehaviorSelect, "behavior", value => value],
+        [ui.entitySpeedInput, "speed", value => Math.max(0, number(value, 0))],
+        [ui.entityValueInput, "value", value => Math.max(0, number(value, 0))],
+        [ui.entityTextInput, "text", value => value],
+        [ui.entityAnimationSelect, "animation", value => value],
+        [ui.entityAnimSpeedInput, "animSpeed", value => Math.max(0, number(value, 1))],
+        [ui.entityAnimAmountInput, "animAmount", value => Math.max(0, number(value, 10))]
+      ].forEach(([input, key, mapper]) => {
+        input.addEventListener("input", () => {
+          const entity = selectedEntity();
+          if (!entity) return;
+          updateEntity(entity.id, { [key]: mapper(input.value) });
+        });
+      });
+
+      ui.duplicateEntityBtn.addEventListener("click", duplicateSelectedEntity);
+      ui.deleteEntityBtn.addEventListener("click", deleteSelectedEntity);
+
       window.addEventListener("keydown", event => {
+        if (!ui.manualOverlay.classList.contains("isHidden") && event.key === "Escape") {
+          event.preventDefault();
+          closeManual();
+          return;
+        }
         const target = event.target;
         const isTyping = target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
         if (isTyping) return;
         const part = selectedPart();
+        const entities = selectedEntities();
         if (event.key === "Delete" || event.key === "Backspace") {
           event.preventDefault();
-          deleteSelected();
+          if (part) deleteSelected();
+          else if (entities.length) deleteSelectedEntity();
         }
         if (event.ctrlKey && event.key.toLowerCase() === "d") {
           event.preventDefault();
-          duplicateSelected();
+          if (part) duplicateSelected();
+          else if (entities.length) duplicateSelectedEntity();
+        }
+        const step = event.shiftKey ? 10 : 2;
+        if (!part && entities.length) {
+          let dx = 0;
+          let dy = 0;
+          if (event.key === "ArrowLeft") dx = -step;
+          else if (event.key === "ArrowRight") dx = step;
+          else if (event.key === "ArrowUp") dy = -step;
+          else if (event.key === "ArrowDown") dy = step;
+          if (dx || dy) {
+            event.preventDefault();
+            entities.forEach(entity => {
+              entity.x = Math.max(0, Math.min(state.scene.w, entity.x + dx));
+              entity.y = Math.max(0, Math.min(state.scene.h, entity.y + dy));
+            });
+            markSceneDirty();
+          }
+          return;
         }
         if (!part) return;
-        const step = event.shiftKey ? 10 : 2;
         if (event.key === "ArrowLeft") {
           event.preventDefault();
           updatePart(part.id, { x: part.x - step });
@@ -2582,6 +4734,7 @@
 
       populateTemplateSelect();
       startBlankProject(false);
+      requestAnimationFrame(scenePreviewLoop);
     })();
   </script>
 </body>
